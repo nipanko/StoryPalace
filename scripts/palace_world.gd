@@ -337,9 +337,9 @@ static func wall_point(cx: float, x: float, y: float) -> Vector3:
 
 
 func item_point(i: int, it: Dictionary) -> Vector3:
-	if it.y < ON_WALL:
-		return wall_point(i * W, it.x, it.y)
-	return floor_point(i * W, it.x, it.y) + Vector3(0, 1.45, 0)
+	var p := wall_point(i * W, it.x, it.y) if it.y < ON_WALL else floor_point(i * W, it.x, it.y) + Vector3(0, 1.45, 0)
+	# a marker always faces the camera, so it needs room to turn without cutting into a wall
+	return Vector3(clampf(p.x, i * W - W / 2 + 1.0, i * W + W / 2 - 1.0), p.y, maxf(p.z, -D / 2 + 0.6))
 
 
 func _ground_of(p: Vector3) -> Vector3:
@@ -459,7 +459,7 @@ func _build_controls() -> void:
 			_flag(n, p)
 			_contact(Vector3(p.x, 0, p.z), 0.3)
 		var sel: bool = it.id == selected_id
-		_sprite(n, _disc_tex(Color(0.80, 0.82, 1.0, 1.0) if sel else Color(1, 1, 1, 0.9)), 0.95, 0)
+		_sprite(n, _disc_tex(UI.ACTION if sel else Color(1, 1, 1, 0.9)), 0.95, 0)
 		var hide: bool = tour.get("hide_pictures", false) and it.id != tour.get("revealed", "")
 		if not hide:
 			var tex: Texture2D = Store.texture(it.image)
@@ -483,11 +483,11 @@ func _build_controls() -> void:
 		_sprite(n, _ring_tex(k == all.size() - 1), 1.0, 2)
 		var num := Label3D.new()
 		num.text = str(k + 1)
-		num.font = UI.font("bold")
+		num.font = UI.font("black")
 		num.font_size = 110
-		num.outline_size = 26
-		num.outline_modulate = Color.WHITE
-		num.modulate = UI.ACCENT
+		num.outline_size = 40
+		num.outline_modulate = UI.ON_FILL
+		num.modulate = Color.WHITE
 		num.pixel_size = 0.0035
 		num.offset = Vector2(150, 120)
 		num.billboard = BaseMaterial3D.BILLBOARD_ENABLED
@@ -560,10 +560,10 @@ static func _aa(d: float, px: float) -> float:
 static func _ring_tex(finish: bool) -> Texture2D:
 	return _paint("ring%s" % finish, 192, func(p: Vector2) -> Color:
 		var r := p.length()
-		var a := _aa(absf(r - 0.86) - 0.09, 0.012)
-		if finish:
-			a = maxf(_aa(absf(r - 0.62) - 0.07, 0.012), _aa(absf(r - 0.9) - 0.07, 0.012))
-		return Color(UI.ACCENT, a))
+		if finish:   # ink band holding a yellow outer ring and an accent inner one
+			var c := UI.ON_FILL.lerp(UI.ACTION, _aa(absf(r - 0.85) - 0.085, 0.012)).lerp(UI.ACCENT, _aa(absf(r - 0.65) - 0.055, 0.012))
+			return Color(c, _aa(absf(r - 0.775) - 0.205, 0.012))
+		return Color(UI.ON_FILL.lerp(UI.ACCENT, _aa(absf(r - 0.85) - 0.085, 0.012)), _aa(absf(r - 0.85) - 0.13, 0.012)))
 
 
 static func _disc_tex(c: Color) -> Texture2D:
@@ -581,9 +581,9 @@ static func _mark_tex(ok: bool) -> Texture2D:
 		if ok:
 			var disc := _aa(p.length() - 0.95, 0.03)
 			var tick := _aa(minf(_seg_dist(p, Vector2(-0.45, 0.02), Vector2(-0.1, 0.38)), _seg_dist(p, Vector2(-0.1, 0.38), Vector2(0.48, -0.32))) - 0.12, 0.03)
-			return Color(UI.SUCCESS.lerp(Color.WHITE, tick), disc)
+			return Color(Color(UI.LIGHT.SUCCESS).lerp(Color.WHITE, tick), disc)
 		var x := minf(_seg_dist(p, Vector2(-0.8, -0.8), Vector2(0.8, 0.8)), _seg_dist(p, Vector2(-0.8, 0.8), Vector2(0.8, -0.8)))
-		return Color(UI.DANGER, _aa(x - 0.07, 0.02)))
+		return Color(UI.ON_FILL.lerp(Color("#F0503F"), _aa(x - 0.075, 0.02)), _aa(x - 0.12, 0.02)))
 
 
 ## BoxMesh lays its six faces out as a 3x2 atlas: split every cell on the diagonal like a control kite.

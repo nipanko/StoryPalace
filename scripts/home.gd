@@ -35,7 +35,7 @@ func _ready() -> void:
 	add_child(root)
 
 	var tb := UI.bar(UI.BAR_H)
-	tb.row.add_child(UI.margin(UI.logo(28), UI.S1, 0, 0, 0))
+	tb.row.add_child(UI.margin(UI.logo(32), UI.S1, 0, 0, 0))
 	tb.row.add_child(UI.label("StoryPalace", "H2"))
 	tb.row.add_child(UI.spacer())
 	var search := LineEdit.new()
@@ -54,6 +54,12 @@ func _ready() -> void:
 	var new := UI.button("New palace", "plus", "PrimaryButton")
 	new.pressed.connect(_new_palace)
 	tb.row.add_child(new)
+	var more := UI.icon_button("ellipsis-vertical", "Display settings")
+	var menu := PopupMenu.new()
+	UI.add_display_items(menu)
+	more.add_child(menu)
+	more.pressed.connect(func(): UI.open_menu(menu, more))
+	tb.row.add_child(more)
 	root.add_child(tb.root)
 
 	var scroll := ScrollContainer.new()
@@ -68,21 +74,36 @@ func _ready() -> void:
 	m.size_flags_vertical = SIZE_EXPAND_FILL
 	scroll.add_child(m)
 
-	var head := UI.vbox(UI.S1)
-	var hrow := UI.hbox(UI.S2)
-	hrow.add_child(UI.label("Palaces", "Display"))
-	_count = UI.badge("0")
-	hrow.add_child(_count)
-	head.add_child(hrow)
-	head.add_child(UI.label("Remember anything, one room at a time.", "Muted"))
-	col.add_child(head)
+	# the promise, with its second half on a tilted sticker
+	var hero := HFlowContainer.new()
+	hero.add_theme_constant_override(&"h_separation", UI.S3)
+	hero.add_theme_constant_override(&"v_separation", UI.S2)
+	var say := UI.label("Remember anything,", "Hero")
+	hero.add_child(say)
+	var sticker := UI.label("one room at a time.", "Hero")
+	sticker.add_theme_color_override(&"font_color", UI.ON_FILL)
+	sticker.add_theme_stylebox_override(&"normal", UI.hard(UI.box(UI.ACTION, UI.BORDER, UI.LINE, UI.RADIUS, Vector4(12, 0, 12, 2))))
+	hero.add_child(sticker)
+	col.add_child(hero)
+	UI.appear(sticker, 0.1)
+	sticker.offset_transform_enabled = true
+	sticker.offset_transform_pivot_ratio = Vector2(0.5, 0.5)
+	sticker.offset_transform_rotation = deg_to_rad(-1.5)
 
 	if not Store.settings.get("seen_intro", false):
-		col.add_child(_getting_started())
+		var intro := _getting_started()
+		col.add_child(intro)
+		UI.appear(intro, 0.05)
+
+	var hrow := UI.hbox(UI.S2)
+	hrow.add_child(UI.label("Your palaces", "H2"))
+	_count = UI.badge("0")
+	hrow.add_child(_count)
+	col.add_child(hrow)
 
 	_grid = HFlowContainer.new()
-	_grid.add_theme_constant_override(&"h_separation", UI.S4)
-	_grid.add_theme_constant_override(&"v_separation", UI.S4)
+	_grid.add_theme_constant_override(&"h_separation", UI.S6)
+	_grid.add_theme_constant_override(&"v_separation", UI.S6)
 	col.add_child(_grid)
 	_fill(true)
 
@@ -97,8 +118,8 @@ func _ready() -> void:
 
 
 func _getting_started() -> Control:
-	var w := UI.panel("Getting started", UI.S4)
-	var close := UI.icon_button("x", "Hide this")
+	var w := UI.panel("Getting started", UI.SKY, UI.S4)
+	var close := UI.icon_button("x", "Hide this", "HeadButton")
 	close.pressed.connect(func(): Store.settings.seen_intro = true; Store.save_settings(); w.root.queue_free())
 	w.bar.add_child(close)
 	var row := UI.hbox(UI.S6)
@@ -132,7 +153,7 @@ func _fill(animate: bool) -> void:
 		var t := _card(p)
 		_grid.add_child(t)
 		if animate:
-			UI.appear(t, 0.03 * mini(i, 10))
+			UI.appear(t, 0.05 * mini(i, 8))
 		i += 1
 	if _query != "":
 		if shown.is_empty():
@@ -142,18 +163,20 @@ func _fill(animate: bool) -> void:
 	add.custom_minimum_size = Vector2(CARD_W, 268)
 	add.mouse_default_cursor_shape = CURSOR_POINTING_HAND
 	add.tooltip_text = "Start a new palace"
-	add.add_theme_stylebox_override(&"normal", UI.box(Color.TRANSPARENT, UI.BORDER_STRONG, UI.LINE, UI.R_PANEL))
-	add.add_theme_stylebox_override(&"hover", UI.box(UI.SURFACE, UI.ACCENT, UI.LINE, UI.R_PANEL))
-	add.add_theme_stylebox_override(&"pressed", UI.box(UI.ACCENT_TINT, UI.ACCENT, UI.LINE, UI.R_PANEL))
+	add.add_theme_stylebox_override(&"normal", UI.box(UI.ACCENT_TINT, UI.BORDER, UI.LINE))
+	add.add_theme_stylebox_override(&"hover", UI.box(UI.HOVER, UI.BORDER, UI.LINE))
+	add.add_theme_stylebox_override(&"pressed", UI.box(UI.HOVER, UI.BORDER, UI.LINE))
+	add.add_child(UI.Lift.new(UI.DROP + 1))
 	var cc := CenterContainer.new()
 	cc.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	var v := UI.vbox(UI.S2)
-	var plus := TextureRect.new()
-	plus.texture = UI.icon("plus")
-	plus.modulate = UI.ACCENT
-	plus.custom_minimum_size = Vector2(24, 24)
-	plus.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	plus.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	var plus := PanelContainer.new()
+	plus.size_flags_horizontal = SIZE_SHRINK_CENTER
+	plus.add_theme_stylebox_override(&"panel", UI.box(UI.ACTION, UI.BORDER, UI.LINE, UI.RADIUS, Vector4(10, 10, 10, 10)))
+	var pi := TextureRect.new()
+	pi.texture = UI.icon_px("plus", 24, UI.ON_FILL)
+	pi.mouse_filter = MOUSE_FILTER_IGNORE
+	plus.add_child(pi)
 	v.add_child(plus)
 	var l := UI.label("New palace", "H3")
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -169,7 +192,7 @@ func _fill(animate: bool) -> void:
 	add.pressed.connect(_new_palace)
 	_grid.add_child(add)
 	if animate:
-		UI.appear(add, 0.03 * mini(i, 10))
+		UI.appear(add, 0.05 * mini(i, 8))
 
 
 ## A palace card: its first room with the path, then name, counts and test status.
@@ -178,24 +201,24 @@ func _card(p: Dictionary) -> Control:
 	b.custom_minimum_size = Vector2(CARD_W, 268)
 	b.mouse_default_cursor_shape = CURSOR_POINTING_HAND
 	b.tooltip_text = "Open “%s”\nRight-click for more" % p.name
-	b.add_theme_stylebox_override(&"normal", UI.box(UI.SURFACE, UI.BORDER, UI.LINE, UI.R_PANEL))
-	b.add_theme_stylebox_override(&"hover", UI.box(UI.SURFACE, UI.ACCENT, UI.LINE, UI.R_PANEL))
-	b.add_theme_stylebox_override(&"pressed", UI.box(UI.ACCENT_TINT, UI.ACCENT, UI.LINE, UI.R_PANEL))
+	b.add_theme_stylebox_override(&"normal", UI.box(UI.SURFACE, UI.BORDER, UI.LINE))
+	b.add_theme_stylebox_override(&"hover", UI.box(UI.HOVER, UI.BORDER, UI.LINE))
+	b.add_theme_stylebox_override(&"pressed", UI.box(UI.HOVER, UI.BORDER, UI.LINE))
+	b.add_child(UI.Lift.new(UI.DROP + 1))
 	var col := UI.vbox(0)
 	col.set_anchors_and_offsets_preset(PRESET_FULL_RECT, PRESET_MODE_MINSIZE, UI.LINE)
 	var th := Thumb.new()
-	th.custom_minimum_size = Vector2(CARD_W - 2, 172)
+	th.custom_minimum_size = Vector2(CARD_W - UI.LINE * 2, 168)
 	if not p.rooms.is_empty():
 		th.room = p.rooms[0]
 		th.palace = p
 	col.add_child(th)
 	var rule := ColorRect.new()
 	rule.color = UI.BORDER
-	rule.custom_minimum_size.y = 1
+	rule.custom_minimum_size.y = UI.LINE
 	col.add_child(rule)
 	var info := UI.vbox(UI.S1)
 	var name := UI.label(p.name, "H2")
-	name.add_theme_font_size_override(&"font_size", 15)
 	name.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	info.add_child(name)
 	var n := Store.count_items(p)
@@ -229,7 +252,7 @@ func _tile_menu(p: Dictionary) -> void:
 	menu.id_pressed.connect(func(id): _on_tile_menu(id, p))
 	menu.popup_hide.connect(menu.queue_free)
 	add_child(menu)
-	menu.popup(Rect2i(DisplayServer.mouse_get_position(), Vector2i.ZERO))
+	UI.open_menu(menu)
 
 
 func _on_tile_menu(id: int, p: Dictionary) -> void:

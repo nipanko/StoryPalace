@@ -60,23 +60,28 @@ func _ready() -> void:
 	root.add_child(tb.root)
 	_bar = ProgressBar.new()
 	_bar.show_percentage = false
-	_bar.custom_minimum_size.y = 3
-	_bar.add_theme_stylebox_override(&"background", UI.box(UI.SUNKEN, Color.TRANSPARENT, 0, 0, Vector4.ZERO))
-	_bar.add_theme_stylebox_override(&"fill", UI.box(UI.ACCENT, Color.TRANSPARENT, 0, 0, Vector4.ZERO))
+	_bar.custom_minimum_size.y = 12
+	var track := UI.box(UI.SUNKEN, UI.BORDER, 0, 0, Vector4.ZERO)
+	track.border_width_bottom = UI.LINE
+	_bar.add_theme_stylebox_override(&"background", track)
+	var fill := UI.box(UI.ACTION, UI.BORDER, 0, 0, Vector4.ZERO)
+	fill.border_width_bottom = UI.LINE
+	fill.border_width_right = UI.LINE
+	_bar.add_theme_stylebox_override(&"fill", fill)
 	root.add_child(_bar)
 
-	var body := UI.hbox(UI.S3)
-	var m := UI.margin(body, UI.S3, UI.S3, UI.S3, UI.S3)
+	var body := UI.hbox(UI.S4)
+	var m := UI.margin(body, UI.S4, UI.S4, UI.S4 + UI.DROP, UI.S4 + UI.DROP)
 	m.size_flags_vertical = SIZE_EXPAND_FILL
 	root.add_child(m)
-	var mw := UI.panel("")
+	var mw := UI.panel("", UI.MINT)
 	mw.root.size_flags_horizontal = SIZE_EXPAND_FILL
 	_room_title = mw.bar.get_node("Title")
 	body.add_child(mw.root)
 	_holder = Control.new()
 	_holder.clip_contents = true
 	mw.body.add_child(_holder)
-	var cw := UI.panel("", UI.S6 - 4)
+	var cw := UI.panel("", UI.PINK, UI.S6 - 4)
 	_card_win = cw.root
 	_progress = cw.bar.get_node("Title")
 	body.add_child(cw.root)
@@ -213,7 +218,7 @@ func _clear_card() -> void:
 	for c in _card.get_children():
 		_card.remove_child(c)
 		c.queue_free()
-	UI.fade_in(_card)
+	UI.appear(_card)
 
 
 func _intro_card() -> void:
@@ -232,7 +237,7 @@ func _intro_card() -> void:
 	start.size_flags_horizontal = SIZE_SHRINK_BEGIN
 	start.pressed.connect(func(): _t0 = Time.get_ticks_msec(); _go(0))
 	_card.add_child(start)
-	_card.add_child(UI.label("Keys: Space shows the answer, 1 = missed it, 2 = got it, Esc leaves.", "Muted", true))
+	_card.add_child(UI.keys([["Space", "show the answer"], ["1", "missed it"], ["2", "got it"], ["Esc", "leave"]]))
 	UI.focus_later(start)
 
 
@@ -258,6 +263,8 @@ func _control_card() -> void:
 	if _revealed:
 		var t := UI.label(it.title if it.title != "" else "Untitled memory", "Display", true)
 		_card.add_child(t)
+		if mode == "test":
+			UI.stamp(t)
 		if it.story != "":
 			_card.add_child(UI.label(it.story, "Body", true))
 	else:
@@ -278,25 +285,25 @@ func _control_card() -> void:
 		next.pressed.connect(func(): _go(_k + 1))
 		row.add_child(next)
 		UI.focus_later(next)
-		_card.add_child(_keys("← →  or Space to move along   ·   Esc to stop"))
+		_card.add_child(UI.keys([["←", "back"], ["→", "next"], ["Esc", "stop"]]))
 	elif not _revealed:
-		var show := UI.button("Show the answer", "", "PrimaryButton", "Space")
+		var show := UI.button("Show the answer", "eye", "PrimaryButton", "Space")
 		show.size_flags_horizontal = SIZE_EXPAND_FILL
 		show.pressed.connect(_reveal)
 		row.add_child(show)
 		UI.focus_later(show)
-		_card.add_child(_keys("Space to show the answer   ·   Esc to stop"))
+		_card.add_child(UI.keys([["Space", "show the answer"], ["Esc", "stop"]]))
 	else:
-		var miss := UI.button("Missed it", "", "Button", "Key 1")
+		var miss := UI.button("Missed it", "x", "Button", "Key 1")
 		miss.size_flags_horizontal = SIZE_EXPAND_FILL
 		miss.pressed.connect(func(): _grade(false))
-		var ok := UI.button("Got it", "", "PrimaryButton", "Key 2")
+		var ok := UI.button("Got it", "check", "PrimaryButton", "Key 2")
 		ok.size_flags_horizontal = SIZE_EXPAND_FILL
 		ok.pressed.connect(func(): _grade(true))
 		row.add_child(miss)
 		row.add_child(ok)
 		UI.focus_later(ok)
-		_card.add_child(_keys("1 = missed it   ·   2 = got it"))
+		_card.add_child(UI.keys([["1", "missed it"], ["2", "got it"], ["Esc", "stop"]]))
 
 
 func _finish() -> void:
@@ -309,7 +316,7 @@ func _finish() -> void:
 	var took := "%d min %d s" % [secs / 60, secs % 60] if secs >= 60 else "%d s" % secs
 	_progress.text = "Finished in %s" % took
 	if mode == "run":
-		_card.add_child(UI.label("Course complete", "Display"))
+		_card.add_child(_result("Course complete", UI.MINT))
 		_card.add_child(UI.label("You visited all %d memories. Walk it again later today and tomorrow to make it stick, or test yourself now." % _list.size(), "Body", true))
 		_card.add_child(_buttons([["Take the punch test", "check", "PrimaryButton", func(): _begin("test", false)],
 			["Run it again", "rotate-ccw", "Button", func(): _begin("run", false)], ["Back to editing", "arrow-left", "FlatButton", _close]]))
@@ -323,7 +330,7 @@ func _finish() -> void:
 	for e in _list:
 		e.item.recall = _states.get(e.item.id, "")
 	Store.mark_dirty(palace)
-	_card.add_child(UI.label("%d of %d remembered" % [got, total], "Display"))
+	_card.add_child(_result("%d of %d remembered" % [got, total], UI.MINT if got == total else UI.ACTION))
 	var missed := _list.filter(func(e): return _states.get(e.item.id) == "miss")
 	if missed.is_empty():
 		_card.add_child(UI.label("A clean run: every memory remembered. Test again in a few days to keep it fresh.", "Body", true))
@@ -346,14 +353,19 @@ func _finish() -> void:
 	_card.add_child(_buttons(btns))
 
 
-func _keys(text: String) -> Label:
-	var l := UI.label(text, "Muted")
-	l.add_theme_font_size_override(&"font_size", 12)
+## The result as a stamped, tilted sticker.
+func _result(text: String, fill: Color) -> Label:
+	var l := UI.label(text, "Display", true)
+	l.add_theme_color_override(&"font_color", UI.ON_FILL)
+	l.add_theme_stylebox_override(&"normal", UI.hard(UI.box(fill, UI.BORDER, UI.LINE, UI.RADIUS, Vector4(14, 10, 14, 12))))
+	UI.stamp(l)
+	l.offset_transform_enabled = true
+	l.offset_transform_rotation = deg_to_rad(-1.5)
 	return l
 
 
 func _buttons(list: Array) -> Control:
-	var col := UI.vbox(8)
+	var col := UI.vbox(UI.S3)
 	for b in list:
 		var btn := UI.button(b[0], b[1], b[2])
 		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
@@ -372,14 +384,14 @@ func _build_punch_card() -> void:
 	for e in _list:
 		var s: String = _states.get(e.item.id, "")
 		var box := PanelContainer.new()
-		box.custom_minimum_size = Vector2(24, 24)
+		box.custom_minimum_size = Vector2(28, 28)
 		box.tooltip_text = "Memory %d%s" % [e.num, "" if s == "" else (": got it" if s == "ok" else ": missed")]
-		var st := UI.box(UI.SURFACE if s == "" else (UI.SUCCESS if s == "ok" else UI.DANGER_TINT), UI.BORDER_STRONG if s == "" else (UI.SUCCESS if s == "ok" else UI.DANGER), UI.LINE, 5, Vector4.ZERO)
+		var st := UI.box(UI.SURFACE if s == "" else (UI.MINT if s == "ok" else UI.CORAL), UI.BORDER, UI.LINE, UI.RADIUS, Vector4.ZERO)
 		box.add_theme_stylebox_override(&"panel", st)
 		var l := UI.label(str(e.num) if s == "" else ("✓" if s == "ok" else "✗"), "Caps")
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		l.add_theme_color_override(&"font_color", UI.SUBTLE if s == "" else (UI.SURFACE if s == "ok" else UI.DANGER))
+		l.add_theme_color_override(&"font_color", UI.TEXT if s == "" else UI.ON_FILL)
 		box.add_child(l)
 		_punch.add_child(box)
 

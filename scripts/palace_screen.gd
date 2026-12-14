@@ -45,32 +45,32 @@ func _ready() -> void:
 	root.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	add_child(root)
 	root.add_child(_toolbar())
-	var body := UI.hbox(UI.S3)
-	var bm := UI.margin(body, UI.S3, UI.S3, UI.S3, UI.S3)
+	var body := UI.hbox(UI.S4)
+	var bm := UI.margin(body, UI.S4, UI.S4, UI.S4 + UI.DROP, UI.S4 + UI.DROP)
 	bm.size_flags_vertical = SIZE_EXPAND_FILL
 	root.add_child(bm)
 	root.add_child(_status_bar())
 
 	# Rooms
-	var rp := UI.panel("Rooms")
+	var rp := UI.panel("Rooms", UI.SKY)
 	_rooms_panel = rp.root
-	var add := UI.icon_button("plus", "Add a room")
+	var add := UI.icon_button("plus", "Add a room", "HeadButton")
 	add.pressed.connect(_add_room)
 	rp.bar.add_child(add)
 	var rs := ScrollContainer.new()
 	rs.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	_rooms = UI.vbox(2)
+	_rooms = UI.vbox(UI.S1)
 	_rooms.size_flags_horizontal = SIZE_EXPAND_FILL
-	rs.add_child(UI.margin(_rooms, UI.S2, UI.S2, UI.S2, UI.S2))
+	rs.add_child(UI.margin(_rooms, UI.S2, UI.S2, UI.S2 + UI.DROP, UI.S2))
 	_rooms.get_parent().size_flags_horizontal = SIZE_EXPAND_FILL
 	rp.body.add_child(rs)
 	body.add_child(_rooms_panel)
 
 	# The room canvas
-	_room_panel = UI.panel("")
+	_room_panel = UI.panel("", UI.MINT)
 	_room_panel.root.size_flags_horizontal = SIZE_EXPAND_FILL
-	var opts := UI.icon_button("ellipsis-vertical", "Room options")
-	opts.pressed.connect(_room_menu)
+	var opts := UI.icon_button("ellipsis-vertical", "Room options", "HeadButton")
+	opts.pressed.connect(_room_menu.bind(opts))
 	_room_panel.bar.add_child(opts)
 	_holder = Control.new()
 	_holder.clip_contents = true
@@ -78,7 +78,7 @@ func _ready() -> void:
 	body.add_child(_room_panel.root)
 
 	# Memories
-	_mem_panel = UI.panel("Memories")
+	_mem_panel = UI.panel("Memories", UI.PINK)
 	_mem_count = UI.badge("0")
 	_mem_panel.bar.add_child(_mem_count)
 	_mem_panel.bar.add_child(UI.margin(Control.new(), 0, 0, UI.S1, 0))
@@ -86,9 +86,9 @@ func _ready() -> void:
 	_scroll = ScrollContainer.new()
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_mem_panel.body.add_child(_scroll)
-	_table = UI.vbox(2)
+	_table = UI.vbox(UI.S1)
 	_table.size_flags_horizontal = SIZE_EXPAND_FILL
-	_scroll.add_child(UI.margin(_table, UI.S2, UI.S2, UI.S2, UI.S2))
+	_scroll.add_child(UI.margin(_table, UI.S2, UI.S2, UI.S2 + UI.DROP, UI.S2))
 	_table.get_parent().size_flags_horizontal = SIZE_EXPAND_FILL
 
 	Store.changed.connect(_on_store_changed)
@@ -103,7 +103,7 @@ func _ready() -> void:
 func _fit() -> void:
 	var w := size.x
 	var compact := w < 1200
-	_rooms_panel.custom_minimum_size.x = 92 if compact else 232
+	_rooms_panel.custom_minimum_size.x = 104 if compact else 240
 	(_rooms_panel.find_child("Title", true, false) as Label).text = "" if compact else "Rooms"
 	_mem_panel.root.custom_minimum_size.x = clampf(w * 0.27, 320, 400)
 	var narrow := w < 1100
@@ -122,7 +122,7 @@ func _toolbar() -> Control:
 	var back := UI.icon_button("arrow-left", "All palaces")
 	back.pressed.connect(func(): back_requested.emit())
 	row.add_child(back)
-	row.add_child(UI.logo(24))
+	row.add_child(UI.logo(28))
 	_crumb = UI.button("Palaces", "", "FlatButton", "All palaces")
 	_crumb.add_theme_color_override(&"font_color", UI.MUTED)
 	_crumb.pressed.connect(func(): back_requested.emit())
@@ -140,27 +140,19 @@ func _toolbar() -> Control:
 	row.add_child(_title)
 	row.add_child(UI.spacer())
 
-	var track := PanelContainer.new()
-	track.add_theme_stylebox_override(&"panel", UI.box(UI.SUNKEN, Color.TRANSPARENT, 0, 7, Vector4(2, 2, 2, 2)))
-	track.size_flags_vertical = SIZE_SHRINK_CENTER
-	var seg := UI.hbox(2)
-	track.add_child(seg)
-	var g := ButtonGroup.new()
-	_seg2 = UI.button("2D", "square", "SegButton", "Flat map of each room")
-	_seg3 = UI.button("3D", "box", "SegButton", "Walk through your palace in 3D")
-	for b in [_seg2, _seg3]:
-		b.toggle_mode = true
-		b.button_group = g
-		seg.add_child(b)
-	_seg2.pressed.connect(func(): _set_view("2d"))
-	_seg3.pressed.connect(func(): _set_view("3d"))
-	row.add_child(track)
+	var seg := UI.segments([["2D", "square", "Flat map of each room", func(): _set_view("2d")],
+		["3D", "box", "Walk through your palace in 3D", func(): _set_view("3d")]])
+	_seg2 = seg.buttons[0]
+	_seg3 = seg.buttons[1]
+	row.add_child(seg.root)
 	row.add_child(UI.theme_button())
 	row.add_child(UI.vrule())
 	_test = UI.button("Punch test", "check", "Button", "Test what you remember  (T)")
+	_test.accessibility_name = "Punch test"   # the label drops on narrow windows
 	_test.pressed.connect(func(): run_requested.emit("test"))
 	row.add_child(_test)
 	_run = UI.button("Run the course", "play", "PrimaryButton", "Walk the path memory by memory  (R)")
+	_run.accessibility_name = "Run the course"
 	_run.pressed.connect(func(): run_requested.emit("run"))
 	row.add_child(_run)
 	var more := UI.icon_button("ellipsis-vertical", "More")
@@ -169,15 +161,17 @@ func _toolbar() -> Control:
 	menu.add_item("Duplicate palace", 1)
 	menu.add_separator()
 	menu.add_item("Delete palace…", 2)
+	menu.add_separator()
+	UI.add_display_items(menu)
 	menu.id_pressed.connect(_on_palace_menu)
 	more.add_child(menu)
-	more.pressed.connect(func(): menu.popup(Rect2i(DisplayServer.mouse_get_position(), Vector2i.ZERO)))
+	more.pressed.connect(func(): UI.open_menu(menu, more))
 	row.add_child(more)
 	return tb.root
 
 
 func _status_bar() -> Control:
-	var sb := UI.bar(28, true)
+	var sb := UI.bar(32, true)
 	_hint = UI.label("", "Muted")
 	_hint.add_theme_font_size_override(&"font_size", 12)
 	_hint.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
@@ -312,8 +306,6 @@ func _build_rooms() -> void:
 		n += r.items.size()
 	var add := UI.button("" if _compact else "Add a room", "plus", "FlatButton", "Add another room to the path")
 	add.alignment = HORIZONTAL_ALIGNMENT_CENTER if _compact else HORIZONTAL_ALIGNMENT_LEFT
-	add.add_theme_color_override(&"font_color", UI.MUTED)
-	add.add_theme_color_override(&"icon_normal_color", UI.MUTED)
 	add.size_flags_vertical = SIZE_FILL
 	add.pressed.connect(_add_room)
 	_rooms.add_child(add)
@@ -326,12 +318,12 @@ func _room_row(r: Dictionary, first: int) -> Control:
 	b.mouse_default_cursor_shape = CURSOR_POINTING_HAND
 	b.tooltip_text = "%s\nRight-click for room options" % r.name
 	var pad := Vector4(UI.S2, 6, UI.S2, 6)
-	var sel := UI.box(UI.ACCENT_TINT, Color.TRANSPARENT, 0, UI.R_CONTROL, pad)
-	b.add_theme_stylebox_override(&"normal", sel if cur else UI.box(Color.TRANSPARENT, Color.TRANSPARENT, 0, UI.R_CONTROL, pad))
-	b.add_theme_stylebox_override(&"hover", sel if cur else UI.box(UI.HOVER, Color.TRANSPARENT, 0, UI.R_CONTROL, pad))
+	var sel := UI.hard(UI.box(UI.ACCENT_TINT, UI.BORDER, UI.LINE, UI.RADIUS, pad), 3)
+	b.add_theme_stylebox_override(&"normal", sel if cur else UI.box(Color.TRANSPARENT, Color.TRANSPARENT, 0, UI.RADIUS, pad))
+	b.add_theme_stylebox_override(&"hover", sel if cur else UI.box(UI.HOVER, UI.BORDER, UI.LINE, UI.RADIUS, pad))
 	b.add_theme_stylebox_override(&"pressed", sel)
 	var row := UI.hbox(10)
-	row.set_anchors_and_offsets_preset(PRESET_FULL_RECT, PRESET_MODE_MINSIZE, 6)
+	row.set_anchors_and_offsets_preset(PRESET_FULL_RECT, PRESET_MODE_MINSIZE, 8)
 	var frame := PanelContainer.new()
 	frame.theme_type_variation = "Frame"
 	var th := Thumb.new()
@@ -346,8 +338,6 @@ func _room_row(r: Dictionary, first: int) -> Control:
 		t.alignment = BoxContainer.ALIGNMENT_CENTER
 		var name := UI.label(r.name, "H3")
 		name.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-		if cur:
-			name.add_theme_color_override(&"font_color", UI.ACCENT)
 		t.add_child(name)
 		var sub := UI.label(_range_text(first, r.items.size()), "Muted")
 		sub.add_theme_font_size_override(&"font_size", 12)
@@ -356,7 +346,7 @@ func _room_row(r: Dictionary, first: int) -> Control:
 	b.add_child(row)
 	for c in row.find_children("*", "Control", true, false) + [row]:
 		c.mouse_filter = MOUSE_FILTER_IGNORE
-	b.custom_minimum_size = Vector2(0, 54)
+	b.custom_minimum_size = Vector2(0, 58)
 	b.pressed.connect(func(): _switch_room(r))
 	b.gui_input.connect(func(e): if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_RIGHT: _switch_room(r); _room_menu())
 	return b
@@ -382,7 +372,7 @@ func _unique_room_name(name: String) -> String:
 	return "%s %d" % [name, i]
 
 
-func _room_menu() -> void:
+func _room_menu(anchor: Control = null) -> void:
 	var menu := PopupMenu.new()
 	var i: int = palace.rooms.find(room)
 	menu.add_item("Rename room…", 0)
@@ -398,7 +388,7 @@ func _room_menu() -> void:
 	menu.id_pressed.connect(func(id): _on_room_menu(id, i))
 	menu.popup_hide.connect(menu.queue_free)
 	add_child(menu)
-	menu.popup(Rect2i(DisplayServer.mouse_get_position(), Vector2i.ZERO))
+	UI.open_menu(menu, anchor)
 
 
 func _on_room_menu(id: int, i: int) -> void:
@@ -518,7 +508,7 @@ func _on_context(it: Dictionary, _at: Vector2) -> void:
 	menu.id_pressed.connect(func(id): if id == 0: _pick_picture(it) else: _remove(it.id))
 	menu.popup_hide.connect(menu.queue_free)
 	add_child(menu)
-	menu.popup(Rect2i(DisplayServer.mouse_get_position(), Vector2i.ZERO))
+	UI.open_menu(menu)
 
 
 func _pick_picture(it: Dictionary) -> void:
@@ -571,15 +561,16 @@ func _room_header(r: Dictionary) -> Control:
 	var cur: bool = r == room
 	var b := Button.new()
 	b.theme_type_variation = "FlatButton"
-	b.custom_minimum_size.y = 28
+	b.custom_minimum_size.y = 30
 	b.mouse_default_cursor_shape = CURSOR_POINTING_HAND
 	b.tooltip_text = "Open %s" % r.name
-	b.add_theme_stylebox_override(&"normal", UI.box(Color.TRANSPARENT, Color.TRANSPARENT, 0, UI.R_CONTROL, Vector4(UI.S2, 2, UI.S2, 2)))
+	b.add_theme_stylebox_override(&"normal", UI.box(Color.TRANSPARENT, Color.TRANSPARENT, 0))
+	b.add_theme_stylebox_override(&"hover", UI.box(UI.HOVER, UI.BORDER, UI.LINE))
 	var row := UI.hbox(UI.S2)
 	row.set_anchors_and_offsets_preset(PRESET_FULL_RECT, PRESET_MODE_MINSIZE, UI.S2)
 	row.mouse_filter = MOUSE_FILTER_IGNORE
 	var l := UI.label(r.name.to_upper(), "Caps")
-	l.add_theme_color_override(&"font_color", UI.ACCENT if cur else UI.SUBTLE)
+	l.add_theme_color_override(&"font_color", UI.TEXT if cur else UI.SUBTLE)
 	l.size_flags_horizontal = SIZE_EXPAND_FILL
 	l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	l.mouse_filter = MOUSE_FILTER_IGNORE
@@ -596,10 +587,10 @@ func _row(r: Dictionary, it: Dictionary, num: int, is_finish: bool) -> Control:
 	var sel: bool = it.id == selected_id
 	var p := PanelContainer.new()
 	var pad := Vector4(UI.S2, UI.S2, UI.S2, UI.S2)
-	var sb := UI.box(UI.ACCENT_TINT if sel else Color.TRANSPARENT, Color.TRANSPARENT, 0, UI.R_CONTROL, pad)
+	var sb := UI.hard(UI.box(UI.ACCENT_TINT, UI.BORDER, UI.LINE, UI.RADIUS, pad)) if sel else UI.box(Color.TRANSPARENT, Color.TRANSPARENT, UI.LINE, UI.RADIUS, pad)
 	p.add_theme_stylebox_override(&"panel", sb)
 	if not sel:
-		var hov := UI.box(UI.HOVER, Color.TRANSPARENT, 0, UI.R_CONTROL, pad)
+		var hov := UI.box(UI.HOVER, UI.BORDER, UI.LINE, UI.RADIUS, pad)
 		p.mouse_entered.connect(func(): p.add_theme_stylebox_override(&"panel", hov))
 		p.mouse_exited.connect(func(): p.add_theme_stylebox_override(&"panel", sb))
 	p.set_meta("item_id", it.id)
@@ -656,7 +647,7 @@ func _picture_box(it: Dictionary, s: int) -> Control:
 
 func _field_label(text: String) -> Label:
 	var l := UI.label(text, "Muted")
-	l.add_theme_font_override(&"font", UI.font("medium"))
+	l.add_theme_font_override(&"font", UI.font("bold"))
 	l.add_theme_font_size_override(&"font_size", 12)
 	return l
 
@@ -677,6 +668,7 @@ func _editor(r: Dictionary, it: Dictionary) -> Control:
 	cc.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	cc.add_child(pb)
 	pic.add_child(cc)
+	pic.add_child(UI.Lift.new(UI.DROP_BTN))
 	pic.pressed.connect(func(): _pick_picture(it))
 	top.add_child(pic)
 	var f := UI.vbox(UI.S1)

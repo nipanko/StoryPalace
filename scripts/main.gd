@@ -2,11 +2,12 @@ extends Control
 ## App root: theme, screen scale, and switching between home, editor and the course run.
 
 var _screen: Control
+var _wipe: Control          # the old look, sliding off after a light/dark switch
 
 
 func _ready() -> void:
 	_fit_window()
-	UI.on_theme_changed = _apply_theme
+	UI.on_theme_changed = _turn_theme   # a method, not a lambda: a lambda in a static var crashes on quit
 	_apply_theme()
 	if Array(OS.get_cmdline_user_args()).any(func(a): return a.begins_with("--shots=")):
 		add_child(load("res://scripts/shots.gd").new())
@@ -36,9 +37,42 @@ func _apply_theme() -> void:
 	get_tree().root.theme = UI.build_theme()
 	RenderingServer.set_default_clear_color(UI.BG)
 	if _screen is PalaceScreen:
-		open_palace(_screen.palace)
+		open_palace(_screen.palace, _screen.room, _screen.selected_id)
 	else:
 		show_home()
+
+
+func _turn_theme() -> void:
+	_start_wipe()
+	_apply_theme()
+
+
+## The old theme is pulled off the new one like a sheet of paper.
+func _start_wipe() -> void:
+	if UI.still() or DisplayServer.get_name() == "headless":
+		return
+	if _wipe:
+		_wipe.queue_free()
+	_wipe = Control.new()
+	_wipe.clip_contents = true
+	_wipe.size = size
+	var old := TextureRect.new()
+	old.texture = ImageTexture.create_from_image(get_viewport().get_texture().get_image())
+	old.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	old.size = size
+	_wipe.add_child(old)
+	var edge := ColorRect.new()
+	edge.color = UI.ACTION
+	edge.size = Vector2(10, size.y)
+	_wipe.add_child(edge)
+	add_child(_wipe)
+	var w := _wipe
+	var tw := w.create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+	tw.tween_method(func(x: float): w.size.x = x; edge.position.x = x - 10, size.x, 0.0, 0.45)
+	tw.tween_callback(func():
+		w.queue_free()
+		if _wipe == w:
+			_wipe = null)
 
 
 func _swap(s: Control) -> void:
@@ -46,7 +80,10 @@ func _swap(s: Control) -> void:
 		_screen.queue_free()
 	_screen = s
 	add_child(s)
-	UI.fade_in(s)
+	if _wipe:
+		move_child(_wipe, -1)
+	else:
+		UI.fade_in(s)
 
 
 func show_home() -> void:
@@ -56,9 +93,12 @@ func show_home() -> void:
 	_swap(h)
 
 
-func open_palace(p: Dictionary) -> void:
+func open_palace(p: Dictionary, room := {}, selected := "") -> void:
 	var s := PalaceScreen.new()
 	s.setup(p)
+	if not room.is_empty():
+		s.room = room
+		s.selected_id = selected
 	s.back_requested.connect(show_home)
 	s.run_requested.connect(func(mode): _run(s, p, mode))
 	_swap(s)

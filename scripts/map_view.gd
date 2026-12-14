@@ -43,7 +43,7 @@ var _pops := {}            # item id -> landing scale while a new sticker presse
 func pop(id: String) -> void:
 	_pops[id] = 0.0
 	var tw := create_tween()
-	tw.tween_method(func(v: float): _pops[id] = v; queue_redraw(), 0.6, 1.0, UI.BASE).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	tw.tween_method(func(v: float): _pops[id] = v; queue_redraw(), 0.3, 1.0, 0.0 if UI.still() else 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	tw.tween_callback(func(): _pops.erase(id))
 
 
@@ -84,8 +84,13 @@ func _draw() -> void:
 	if room.is_empty():
 		return
 	var rect := scene_rect()
-	# the space around the room reads as the desk, not as empty paper
+	# the space around the room is a dotted pinboard, so the room reads as a sheet on it
 	draw_rect(Rect2(Vector2.ZERO, size), UI.SUNKEN)
+	if not rect.encloses(Rect2(Vector2.ZERO, size)):
+		for y in range(12, int(size.y), 24):
+			for x in range(12, int(size.x), 24):
+				draw_rect(Rect2(x, y, 2, 2), Color(UI.BORDER, 0.28))
+		draw_rect(rect.grow(UI.LINE), UI.BORDER)
 	SceneArt.draw_room(self, rect, room)
 	var opts := tour.duplicate()
 	opts.selected = selected_id
@@ -95,25 +100,27 @@ func _draw() -> void:
 	if editable and _ghost.x >= 0 and not _dragging:
 		var c := rect.position + _ghost * rect.size
 		var r := radius()
-		draw_circle(c, r, Color(1, 1, 1, 0.8), true, -1, true)
-		draw_arc(c, r, 0, TAU, 48, Color(UI.ACCENT, 0.85), Course.ring_width(r), true)
-		draw_line(c - Vector2(r * 0.32, 0), c + Vector2(r * 0.32, 0), UI.ACCENT, 2, true)
-		draw_line(c - Vector2(0, r * 0.32), c + Vector2(0, r * 0.32), UI.ACCENT, 2, true)
+		draw_circle(c, r, UI.ACTION, true, -1, true)
+		draw_arc(c, r, 0, TAU, 48, UI.ON_FILL, 2.5, true)
+		draw_line(c - Vector2(r * 0.4, 0), c + Vector2(r * 0.4, 0), UI.ON_FILL, 3, true)
+		draw_line(c - Vector2(0, r * 0.4), c + Vector2(0, r * 0.4), UI.ON_FILL, 3, true)
 		_pill(c + Vector2(r + 10, -14), "Add memory %d here" % (first_number() + room.items.size()))
 	elif editable and room.items.is_empty():
 		_pill(rect.get_center() - Vector2(160, 18), "Click anywhere to place your first memory", true)
 
 
 func _pill(at: Vector2, text: String, big := false) -> void:
-	var f := UI.font("medium")
-	var fs := 14 if big else 12
+	var f := UI.font("bold")
+	var fs := 16 if big else 12
 	var s := f.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs)
 	var box := Rect2(at, s + Vector2(20, 12))
 	if big:
 		box.position.x = scene_rect().get_center().x - box.size.x * 0.5
 	box.position.x = minf(box.position.x, size.x - box.size.x - 6)
-	draw_style_box(UI.box(UI.TEXT, Color.TRANSPARENT, 0, UI.R_CONTROL), box)
-	draw_string(f, box.position + Vector2(10, 6 + f.get_ascent(fs)), text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, UI.SURFACE)
+	var label_box := UI.hard(UI.box(UI.ACTION, UI.ON_FILL, UI.LINE), 3)
+	label_box.shadow_color = UI.ON_FILL
+	draw_style_box(label_box, box)
+	draw_string(f, box.position + Vector2(10, 6 + f.get_ascent(fs)), text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, UI.ON_FILL)
 
 
 func item_at(p: Vector2) -> Dictionary:

@@ -44,7 +44,7 @@ func _click(at: Vector2, pressed: bool) -> void:
 	e.pressed = pressed
 	e.position = at
 	e.global_position = at
-	get_viewport().push_input(e)
+	get_viewport().push_input(e, true)
 
 
 func _move(at: Vector2) -> void:
@@ -52,7 +52,7 @@ func _move(at: Vector2) -> void:
 	e.position = at
 	e.global_position = at
 	e.button_mask = MOUSE_BUTTON_MASK_LEFT
-	get_viewport().push_input(e)
+	get_viewport().push_input(e, true)
 
 
 ## Real input through the viewport: add a control by clicking, drag it, name it, export and re-import.
@@ -98,8 +98,65 @@ func _interaction_checks(ed: PalaceScreen, p: Dictionary) -> void:
 	DirAccess.remove_absolute(path)
 
 
+## Buttons press down and come back, menus open under their button, the switch turns the theme over.
+func _ui_checks(ed: PalaceScreen, p: Dictionary) -> void:
+	var b: Button = ed._test
+	var at := b.get_global_rect().get_center()
+	var rest := b.position
+	_move(at)
+	await _shot("16_button_hover", 0.4)
+	_check(b.offset_transform_position.x < 0, "a button lifts on hover")
+	_click(at, true)
+	await _shot("17_button_pressed", 0.3)
+	_check(b.offset_transform_position.x > 0 and b.position == rest, "and presses onto its shadow without moving the layout")
+	_move(Vector2(4, 4))
+	_click(Vector2(4, 4), false)
+	await _shot("18_button_released", 0.5)
+	_check(b.offset_transform_position == Vector2.ZERO, "and settles back")
+	for x in ed.find_children("*", "Button", true, false):
+		if x.tooltip_text == "Room options":
+			x.pressed.emit()
+			await _shot("19_menu", 0.3)
+			var menu: PopupMenu = ed.get_child(ed.get_child_count() - 1)
+			_check(menu.position.y >= int(x.get_global_rect().end.y), "a menu opens under its button")
+			menu.hide()
+	ed._on_context(ed.room.items[0], Vector2.ZERO)
+	var rc: PopupMenu = ed.get_child(ed.get_child_count() - 1)
+	var room_left := Vector2(ed.size) - Vector2(rc.size)
+	var pointer := get_viewport().get_mouse_position().clamp(Vector2.ZERO, room_left)
+	_check(Vector2(rc.position).distance_to(pointer) < 12, "a right-click menu opens at the pointer")
+	rc.hide()
+	UI.confirm(ed, "Delete room", "Delete “Kitchen” and its 3 memories? This cannot be undone.", "Delete room", func(): pass)
+	await _shot("20_confirm", 0.3)
+	for c in ed.get_children():
+		if c is ConfirmationDialog:
+			c.hide()
+	var was := UI.dark
+	var sw: Array = ed.find_children("*", "Button", true, false).filter(func(x): return x is UI.ThemeSwitch)
+	var here: Dictionary = ed.room
+	sw[0].pressed.emit()
+	await get_tree().create_timer(0.17).timeout
+	for k in 3:
+		await _shot("21_theme_wipe_%d" % k, 0.08)
+	await _shot("22_theme_flipped", 0.8)
+	_check(UI.dark != was and Store.settings.dark == UI.dark and _screen().room == here, "the switch flips the theme, saves it and stays in the same room")
+
+
 func _run() -> void:
+	var mine := Store.settings.duplicate()
+	Store.settings.motion = true   # check the motion even where the system turns it off
+	await _shot("00_home_arriving", 0.08)
 	await _shot("01_home")
+	for x in _screen().find_children("*", "Button", true, false):
+		if x.tooltip_text == "Display settings":
+			x.pressed.emit()
+			await _shot("01_home_menu", 0.3)
+			var m: PopupMenu = x.find_children("*", "PopupMenu", true, false)[0]
+			m.id_pressed.emit(103)
+			_check(UI.still(), "the Animations setting turns motion off")
+			m.id_pressed.emit(103)
+			_check(not UI.still(), "and on again")
+			m.hide()
 	var p: Dictionary = Store.palaces[0]
 	main.open_palace(p)
 	await _shot("02_editor")
@@ -147,5 +204,11 @@ func _run() -> void:
 			c.hide()
 	Pickers.picture(ed, "Saturn — planet 6", func(_c): pass)
 	await _shot("15_picture_picker")
+	for c in ed.get_children():
+		if c is PopupPanel:
+			c.hide()
+	await _ui_checks(ed, p)
+	Store.settings = mine   # leave the settings as they were
+	Store.save_settings()
 	print("self-check: %s" % ("all passed" if failures == 0 else "%d failed" % failures))
 	get_tree().quit(1 if failures else 0)

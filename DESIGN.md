@@ -1,79 +1,79 @@
 # Design system
 
-StoryPalace looks and behaves like professional desktop software: neutral surfaces, one accent colour, one typeface, a strict spacing grid, and the same components on every screen. The rooms and the memories are the only colourful things on screen. All tokens live in `scripts/ui.gd`; screens use them and nothing ad hoc.
+StoryPalace is neo-brutalist: flat colour, thick ink outlines, hard offset shadows, heavy type, and controls that behave like physical objects. The loudness is in the structure; each colour has one job. All tokens and components live in `scripts/ui.gd`; screens use them and nothing ad hoc.
 
 ## Colour
 
-| Token | Hex | Used for |
-|---|---|---|
-| `TEXT` | `#1A1D23` | primary text |
-| `MUTED` | `#5F6672` | secondary text (5.9:1 on white) |
-| `SUBTLE` | `#868D99` | captions, placeholders, disabled |
-| `BG` | `#F4F5F7` | app background |
-| `SURFACE` | `#FFFFFF` | toolbars, panels, cards, inputs |
-| `SUNKEN` | `#ECEEF1` | canvas wells, segmented-control tracks |
-| `HOVER` | `#F0F2F5` | hover on rows and ghost buttons |
-| `BORDER` / `BORDER_STRONG` | `#DFE2E7` / `#C7CCD4` | panel hairlines / control outlines |
-| `ACCENT` | `#4F46E5` | the path, number tags, primary action, focus ring, selection (6.3:1 with white) |
-| `ACCENT_HOVER` / `ACCENT_TINT` | `#4338CA` / `#EEF0FE` | pressed and hover / selected rows |
-| `SUCCESS` (+ tint) | `#1F7A4D` / `#E6F4EC` | remembered |
-| `DANGER` (+ tint) | `#C8322B` / `#FCEBEA` | missed, destructive actions |
+| Token | Light | Dark | Used for |
+|---|---|---|---|
+| `TEXT` | `#14121C` | `#F6F3FF` | primary text |
+| `MUTED` / `SUBTLE` | `#4A4658` / `#696479` | `#BDB6D2` / `#9A92B3` | secondary text / captions, disabled |
+| `BG` | `#E3DEFF` | `#17132A` | app background |
+| `SURFACE` / `SUNKEN` | `#FFFFFF` / `#C9C1F5` | `#241E3D` / `#0E0B1B` | panels, inputs / the pinboard around a room |
+| `BORDER` | `#14121C` | `#F6F3FF` | every outline and rule |
+| `SHADOW` | `#14121C` | `#6357E8` | every hard shadow |
+| `ACCENT` | `#4F46E5` | `#5F54EE` | the path, number tags, checked controls; text on it is white |
+| `ACCENT_TINT` | `#DDD9FF` | `#3A3170` | the selected row |
+| `ACTION` | `#FFD22E` | `#FFD22E` | the one primary action, hover on quiet buttons, the start triangle |
+| `SKY` / `MINT` / `PINK` | `#8FD3FF` / `#7FE3B0` / `#FF9BC8` | slightly deeper | panel headers: rooms and help / the room itself / memories and the run card |
+| `CORAL` | `#FF9A8B` | `#FF8D7D` | missed, delete |
+| `FOCUS` | `#4F46E5` | `#FFD22E` | keyboard focus ring |
+
+`ON_FILL` (`#14121C`) is the text colour on every bright fill, in both themes. Markers and the path are drawn on room art, which is light in both themes, so their ink stays dark too.
 
 State never relies on colour alone: a remembered memory gets a check badge and the words "Got it", a missed one is crossed out and labelled "Missed".
 
-## Dark mode
+## Light and dark
 
-Every colour token has a dark value (`UI.DARK` in `scripts/ui.gd`): background `#111318`, surfaces `#1A1D24`, text `#E8EAED`, accent `#6366F1`. The app follows the system setting until the user picks one with the sun/moon button in the toolbar; the choice is saved. Map markers stay white in both themes so pictures read the same.
+The app follows the system until the user picks. The sun/moon switch in the toolbar flips it; the ⋮ menu offers Light, Dark and Match system. Every token needs a value in both `UI.LIGHT` and `UI.DARK` and a line in `UI.set_dark`.
 
 ## Type
 
-One family, Inter, at four weights (400, 500, 600, 700). Emoji fall back to the system colour emoji font.
+One family, Inter, from 400 to 900. Emoji fall back to the system colour emoji font.
 
 | Style | Size / weight | Used for |
 |---|---|---|
-| Display | 24 / 600 | page titles, the memory title on the run card |
-| H1 | 20 / 600 | reserved |
-| H2 | 16 / 600 | toolbar titles, dialog titles |
-| H3 | 14 / 600 | row and card titles |
-| Body | 14 / 400 | text |
-| Muted | 13 / 400 | secondary text; 12 in the status bar and field labels |
-| Caps | 11 / 600, upper case | group headers in lists |
+| Hero | 36 / 900 | the line on the home screen |
+| Display | 28 / 900 | memory title on the run card, results, picker titles |
+| H2 | 17 / 800 | toolbar titles, card names |
+| H3 | 14 / 700 | rows |
+| Body / Muted | 15 / 400, 13 / 500 | text / secondary text |
+| Caps | 11 / 800 | group headers in lists |
 
 ## Space and shape
 
 - Spacing uses a 4-pt grid: `S1` 4, `S2` 8, `S3` 12, `S4` 16, `S6` 24, `S8` 32.
-- Borders are 1 px. Radius is 6 on controls, 8 on panels and cards, 10 on popups.
-- Shadows mean "this floats": only popups, menus, dialogs and toasts have one.
-- Fixed heights: toolbar 52, panel header 40, status bar 28, buttons about 32.
+- Every outline is 2 px (`LINE`) and every corner 4 px (`RADIUS`). Map markers are the only round thing.
+- Shadows are solid offset copies, never blurred: 4 px under panels, cards and popups (`UI.hard`), 3 px under buttons (`UI.Lift`). Leave that much room on the right and bottom inside scroll areas, or they get cut off.
 
 ## Components
 
-- **Toolbar** (`UI.bar`): white, hairline below. Navigation on the left, view switch and actions on the right, primary action last.
-- **Panel** (`UI.panel`): bordered surface with a 40 px header (title, then icon actions) and a body.
-- **Buttons:** primary (accent fill), default (white, outlined), flat (ghost), danger (red text), icon (32 px square ghost), segmented (chip on a sunken track).
-- **Badge** (`UI.badge`): neutral, accent, success or danger pill for counts and status.
-- **Number tag** (`UI.number_tag`): the accent circle every memory carries in lists, on the map and in 3D.
-- **Inputs:** white, 1 px strong border, 2 px accent border on focus.
-- **Toast** (`UI.toast`): dark, bottom centre, optional action (Undo).
-- **Status bar:** contextual hint on the left; room and memory counts and the save state on the right.
-- **Map markers** (`scripts/course.gd`): white disc, accent ring, picture inside, number tag; a solid triangle marks the start and a second ring the finish; legs are 2 px accent lines that stop at each marker's edge.
+- **Buttons:** primary (yellow), default (surface), both with a shadow; flat and icon buttons are quiet until hovered, then fill yellow with an outline; `HeadButton` is the icon button for coloured headers; confirm dialogs use coral because they all delete something, and focus starts on Cancel.
+- **`UI.Lift`:** add it as a child of any button to make it physical. It draws the shadow and moves the whole button, content included, without disturbing the layout.
+- **Panel** (`UI.panel`): outlined surface, 42 px coloured header, hard shadow.
+- **Segmented control** (`UI.segments`), **theme switch** (`UI.ThemeSwitch`), **check boxes and radio items**, **badge**, **number tag**, **keycaps** (`UI.keys`), **toast** with optional Undo, **progress bar** under the run toolbar.
+- **Menus** (`UI.open_menu`) open under their button, or at the pointer on right-click.
+- **Map markers** (`scripts/course.gd`): white disc, accent ring, ink outline and shadow, square number tag; a yellow triangle starts the path, a yellow outer ring finishes it.
 
 ## Layout
 
-- **Home:** toolbar (logo, search, Import, New palace), then a grid of 288 px palace cards.
-- **Editor:** toolbar, then Rooms panel (232 px), room canvas (flexible), Memories panel (27% of the width, 320–400 px), then the status bar.
-- **Run and test:** toolbar with a 3 px progress bar under it, room canvas, and a card panel (30% of the width, 340–440 px).
-- **Responsive:** under 1200 px the Rooms panel folds to thumbnails (92 px); under 1100 px Run, Test and the Palaces breadcrumb drop their labels. Minimum window is 1024 × 680.
+- **Home:** toolbar, the hero line, help, then a grid of 288 px palace cards.
+- **Editor:** toolbar, Rooms (240 px), room canvas (flexible), Memories (27%, 320–400 px), status bar.
+- **Run and test:** toolbar with the progress bar, room canvas, card panel (30%, 340–440 px).
+- **Responsive:** under 1200 px the Rooms panel folds to thumbnails (104 px); under 1100 px Run, Test and the Palaces breadcrumb drop their labels. Minimum window is 1024 × 680.
 
 ## Motion
 
-Motion is short and never bounces: 120 ms for state changes, 180 ms for surfaces appearing, cubic ease-out.
+Motion answers an action; nothing loops on its own (the app sleeps when idle).
 
-- Screens, cards and step content fade in.
-- A new marker settles from 60% to full size.
-- While the course runs, the map eases toward the current marker (400 ms) and the next leg draws itself (600 ms).
-- In 3D, the camera glides along the route and turns to face each memory.
+- Buttons and cards lift 2 px on hover, push flat onto their shadow when pressed, and spring back.
+- Cards, popups, toasts and run cards slam in from 28 px below with a small overshoot (240 ms), cards 50 ms apart.
+- Answers and results are stamped: they land at 125% and settle. Results sit on a sticker tilted 1.5°.
+- Changing the theme pulls the old one off like a sheet of paper, with a yellow edge (450 ms).
+- New markers pop in; while the course runs, the map eases toward the memory and the next leg draws itself.
+- **Off switch:** ⋮ → Animations. Until the user chooses, the app follows the system's reduced-motion setting (`UI.still()`).
+- Inside containers, animate `offset_transform_*`, never `position`.
 
 ## 3D
 
-Rooms are unlit and flat-coloured with the same palette as the 2D art; floors have drawn patterns. Each memory stands on a post with an accent-and-white flag and shows its picture inside an accent ring. The path is an accent ribbon on the floor.
+Rooms are unlit and flat-coloured with the same palette as the 2D art. Each memory stands on a post with an accent-and-white flag and shows its picture inside an ink-outlined accent ring. The path is an accent ribbon on the floor.

@@ -4,10 +4,10 @@ class_name Course
 
 
 static func ring_width(r: float) -> float:
-	return maxf(2.0, r * 0.1)
+	return maxf(2.5, r * 0.12)
 
 
-## A memory marker: white disc, accent ring, picture inside, numbered tag.
+## A memory marker: white disc, accent ring, ink outline and hard shadow, picture inside, numbered tag.
 ## state: "" | "ok" | "miss". opts.pop scales the marker while it lands.
 static func draw_control(ci: CanvasItem, c: Vector2, r: float, num: int, item: Dictionary, opts := {}) -> void:
 	r *= opts.get("pop", 1.0)
@@ -15,36 +15,37 @@ static func draw_control(ci: CanvasItem, c: Vector2, r: float, num: int, item: D
 		return
 	var w := ring_width(r)
 	var sel: bool = opts.get("selected", false)
-	ci.draw_circle(c + Vector2(0, r * 0.1), r + w * 0.5, Color(0.06, 0.08, 0.14, 0.18), true, -1, true)
-	if sel:
-		ci.draw_circle(c, r + w * 2.4, Color(UI.ACCENT, 0.22), true, -1, true)
-	elif opts.get("hover", false):
-		ci.draw_circle(c, r + w * 1.8, Color(UI.ACCENT, 0.12), true, -1, true)
-	ci.draw_circle(c, r, Color.WHITE, true, -1, true)
+	var ink := maxf(1.5, r * 0.09)   # markers sit on room art, which is light in both themes: their ink stays dark
+	var outer := r + (w * 1.9 if opts.get("finish", false) else 0.0)
+	ci.draw_circle(c + Vector2.ONE * r * 0.18, outer + ink, UI.ON_FILL, true, -1, true)
+	ci.draw_circle(c, outer + ink, UI.ON_FILL, true, -1, true)
+	if outer > r:
+		ci.draw_circle(c, outer, UI.ACTION, true, -1, true)
+		ci.draw_circle(c, r + ink * 0.6, UI.ON_FILL, true, -1, true)
+	ci.draw_circle(c, r, UI.ACTION if sel or opts.get("hover", false) else Color.WHITE, true, -1, true)
 	if not opts.get("hide_picture", false):
 		draw_picture(ci, c, r * 1.2, item)
 	else:
-		draw_text_center(ci, c, "?", r * 1.0, Color("#868D99"))
+		draw_text_center(ci, c, "?", r * 1.2, UI.ON_FILL)
 	ci.draw_arc(c, r - w * 0.5, 0, TAU, 64, UI.ACCENT, w, true)
-	if opts.get("finish", false):
-		ci.draw_arc(c, r + w * 1.5, 0, TAU, 64, UI.ACCENT, w * 0.7, true)
 	match opts.get("state", ""):
 		"ok":
 			var o := c + Vector2(r * 0.74, r * 0.74)
 			var k := r * 0.4
-			ci.draw_circle(o, k + 1.5, Color.WHITE, true, -1, true)
-			ci.draw_circle(o, k, UI.SUCCESS, true, -1, true)
+			ci.draw_circle(o, k + ink, UI.ON_FILL, true, -1, true)
+			ci.draw_circle(o, k, Color(UI.LIGHT.SUCCESS), true, -1, true)
 			ci.draw_polyline(PackedVector2Array([o + Vector2(-k * 0.5, 0), o + Vector2(-k * 0.1, k * 0.4), o + Vector2(k * 0.5, -k * 0.35)]), Color.WHITE, maxf(1.5, k * 0.22), true)
 		"miss":
 			var d := r * 0.72
-			ci.draw_line(c + Vector2(-d, -d), c + Vector2(d, d), UI.DANGER, w * 1.2, true)
-			ci.draw_line(c + Vector2(-d, d), c + Vector2(d, -d), UI.DANGER, w * 1.2, true)
+			for pass_ in [[UI.ON_FILL, w * 1.6 + ink * 2.0], [Color("#F0503F"), w * 1.6]]:
+				ci.draw_line(c + Vector2(-d, -d), c + Vector2(d, d), pass_[0], pass_[1], true)
+				ci.draw_line(c + Vector2(-d, d), c + Vector2(d, -d), pass_[0], pass_[1], true)
 	if opts.get("show_number", true):
 		draw_number(ci, c + Vector2(r * 0.72, -r * 0.8), str(num), r * 0.66)
 
 
 static func draw_text_center(ci: CanvasItem, c: Vector2, text: String, size: float, col: Color) -> void:
-	var f := UI.font("semibold")
+	var f := UI.font("black")
 	var fs := maxi(8, int(size))
 	var sz := f.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs)
 	ci.draw_string(f, Vector2(c.x - sz.x * 0.5, c.y - sz.y * 0.5 + f.get_ascent(fs)), text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, col)
@@ -61,19 +62,18 @@ static func draw_picture(ci: CanvasItem, c: Vector2, size: float, item: Dictiona
 		SceneArt.draw_emoji(ci, c, item.get("icon", "⭐"), size)
 
 
-## The accent number tag with a white keyline, anchored at its left-centre.
+## The square accent number tag with an ink outline, anchored at its left-centre.
 static func draw_number(ci: CanvasItem, pos: Vector2, text: String, size: float) -> void:
-	var f := UI.font("semibold")
+	var f := UI.font("heavy")
 	var fs := maxi(9, int(size))
 	var ts := f.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs)
 	var h := fs * 1.45
 	var rect := Rect2(pos - Vector2(h * 0.3, h * 0.5), Vector2(maxf(h, ts.x + h * 0.6), h))
-	ci.draw_style_box(UI.box(Color.WHITE, Color.TRANSPARENT, 0, int(h * 0.5) + 2, Vector4.ZERO), rect.grow(1.5))
-	ci.draw_style_box(UI.box(UI.ACCENT, Color.TRANSPARENT, 0, int(h * 0.5), Vector4.ZERO), rect)
+	ci.draw_style_box(UI.box(UI.ACCENT, UI.ON_FILL, maxi(1, int(h * 0.1)), int(h * 0.2), Vector4.ZERO), rect.grow(1))
 	ci.draw_string(f, Vector2(rect.get_center().x - ts.x * 0.5, rect.get_center().y - ts.y * 0.5 + f.get_ascent(fs)), text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color.WHITE)
 
 
-## Start: a solid accent triangle pointing along the first leg.
+## Start: a solid yellow triangle pointing along the first leg.
 static func draw_start(ci: CanvasItem, c: Vector2, r: float, toward: Vector2) -> void:
 	var dir := (toward - c).normalized() if toward != c else Vector2.UP
 	var pts := PackedVector2Array()
@@ -81,9 +81,9 @@ static func draw_start(ci: CanvasItem, c: Vector2, r: float, toward: Vector2) ->
 		pts.append(c + dir.rotated(TAU * i / 3.0) * r)
 	var halo := PackedVector2Array()
 	for i in 3:
-		halo.append(c + dir.rotated(TAU * i / 3.0) * (r + 3.0))
-	ci.draw_colored_polygon(halo, Color.WHITE)
-	ci.draw_colored_polygon(pts, UI.ACCENT)
+		halo.append(c + dir.rotated(TAU * i / 3.0) * (r + maxf(3.0, r * 0.3)))
+	ci.draw_colored_polygon(halo, UI.ON_FILL)
+	ci.draw_colored_polygon(pts, UI.ACTION)
 
 
 ## A leg from circle edge to circle edge. progress 0..1 draws it partially (course being run).
@@ -97,8 +97,10 @@ static func draw_leg(ci: CanvasItem, a: Vector2, b: Vector2, ra: float, rb: floa
 	e = s.lerp(e, clampf(progress, 0, 1))
 	var w := width if width > 0 else ring_width(rb)
 	if dashed:
-		ci.draw_dashed_line(s, e, UI.ACCENT, w, w * 3.0, true, true)
+		ci.draw_dashed_line(s, e, UI.ON_FILL, w + 3.0, w * 3.0, true, true)
+		ci.draw_dashed_line(s, e, Color.WHITE, w, w * 3.0, true, true)
 	else:
+		ci.draw_line(s, e, UI.ON_FILL, w + 3.0, true)   # ink casing, so the path reads on any room
 		ci.draw_line(s, e, UI.ACCENT, w, true)
 
 
