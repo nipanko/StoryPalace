@@ -83,10 +83,10 @@ func create_palace(name: String) -> Dictionary:
 
 ## Opens the user's copy of a ready-made palace, adding one the first time.
 func add_ready_made(id: String) -> Dictionary:
-	var p := ReadyMade.build(id)
 	for mine in palaces:
-		if mine.name == p.name:
+		if mine.get("ready") == id:
 			return mine
+	var p := ReadyMade.build(id)
 	palaces.push_front(p)
 	mark_dirty(p)
 	return p
@@ -110,6 +110,7 @@ func duplicate_palace(p: Dictionary) -> Dictionary:
 	var c: Dictionary = p.duplicate(true)
 	c.id = new_id("p")
 	c.name = p.name + " (copy)"
+	c.erase("ready")
 	for r in c.rooms:
 		r.id = new_id("r")
 		for it in r.items:
@@ -128,13 +129,12 @@ func mark_dirty(p: Dictionary) -> void:
 
 
 func flush() -> void:
+	var wrote := not _dirty.is_empty()
 	for id in _dirty.keys():
 		var p := get_palace(id)
-		if not p.is_empty():
-			_write_atomic(PALACE_DIR + id + ".json", JSON.stringify(p, "\t"))
-	var wrote := not _dirty.is_empty()
-	_dirty.clear()
-	if wrote:
+		if p.is_empty() or _write_atomic(PALACE_DIR + id + ".json", JSON.stringify(p, "\t")):
+			_dirty.erase(id)   # a failed one stays, to be tried again with the next save
+	if wrote and _dirty.is_empty():
 		saved.emit()
 
 
@@ -145,8 +145,11 @@ static func _write_atomic(path: String, text: String) -> bool:
 	if f == null:
 		push_error("Cannot write %s: %s" % [tmp, FileAccess.get_open_error()])
 		return false
-	f.store_string(text)
+	var ok := f.store_string(text)
 	f.close()
+	if not ok:
+		push_error("Cannot finish writing %s" % tmp)
+		return false
 	if FileAccess.file_exists(path):
 		DirAccess.remove_absolute(path)
 	return DirAccess.rename_absolute(tmp, path) == OK
@@ -176,9 +179,11 @@ static func _normalize(p: Dictionary) -> Dictionary:
 			p[k] = {"name": "Untitled palace", "created": 0.0, "practiced": 0.0, "score": -1}[k]
 	if not p.has("id"):
 		p.id = new_id("p")
+	p.id = str(p.id)
 	for k in ["created", "practiced", "score"]:
 		if typeof(p[k]) not in [TYPE_FLOAT, TYPE_INT]:
 			p[k] = 0.0 if k != "score" else -1
+	p.score = clampi(int(p.score), -1, 100)
 	p.rooms = p.rooms.filter(func(r): return r is Dictionary) if p.get("rooms") is Array else []
 	if p.rooms.is_empty():
 		p.rooms.append(new_room("Living Room", "living"))
@@ -209,7 +214,7 @@ static func _normalize(p: Dictionary) -> Dictionary:
 		r.items = clean
 		for k in ["id", "name", "theme", "photo"]:
 			r[k] = str(r[k])
-	p.name = str(p.name)
+	p.name = str(p.name).left(200)
 	return p
 
 
@@ -265,6 +270,8 @@ func import_palace(path: String) -> Dictionary:
 	var doc = _read_json(path)
 	if not (doc is Dictionary and doc.get("format") == "memory-palace" and doc.get("palace") is Dictionary):
 		return {}
+	if not doc.get("images", {}) is Dictionary:
+		return {}
 	var renamed := {}
 	for name in doc.get("images", {}):
 		var ext: String = name.get_extension().to_lower()
@@ -277,6 +284,7 @@ func import_palace(path: String) -> Dictionary:
 			renamed[name] = fresh
 	var p := _normalize(doc.palace)
 	p.id = new_id("p")
+	p.erase("ready")   # only palaces added here count as the user's own copy
 	p.created = Time.get_unix_time_from_system()
 	for r in p.rooms:
 		r.id = new_id("r")

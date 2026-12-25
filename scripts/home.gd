@@ -157,7 +157,11 @@ func _fill(animate: bool) -> void:
 		_grid.remove_child(c)
 		c.queue_free()
 	var shown: Array = Store.palaces.filter(func(p): return _query == "" or p.name.containsn(_query))
-	_ready_made.visible = _query == ""
+	# the shelf offers only what the user does not have yet
+	var shelf := _ready_made.get_child(1)
+	for k in ReadyMade.LIST.size():
+		shelf.get_child(k).visible = not Store.palaces.any(func(p): return p.get("ready") == ReadyMade.LIST[k])
+	_ready_made.visible = _query == "" and shelf.get_children().any(func(c): return c.visible)
 	(_count.get_child(0) as Label).text = str(Store.palaces.size())
 	var i := 0
 	for p in shown:

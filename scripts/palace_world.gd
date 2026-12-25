@@ -271,8 +271,64 @@ func _build_room(i: int, room: Dictionary) -> void:
 		else:
 			_box(Vector3(W, 0.9, 0.5), Vector3(cx, 0.45, -D / 2 - 0.4), Color(t.hill2), false)
 	if not photo:
+		_wall_art(cx, room.theme)
 		for d in t.decor:
 			_decor(cx, d)
+
+
+## The things SceneArt draws on the back wall in code, at the same spots, so a story set at the door works in 3D too.
+func _wall_art(cx: float, theme: String) -> void:
+	var wood := Color("#7A4E33")
+	match theme:
+		"hallway":
+			_wall_rect(cx, Rect2(0.43, 0.145, 0.19, 0.415), Color("#9BA596"), 0.02)
+			_wall_rect(cx, Rect2(0.44, 0.16, 0.17, 0.4), wood, 0.03)
+			_wall_rect(cx, Rect2(0.465, 0.19, 0.12, 0.145), Color("#8B5B3D"), 0.04)
+			_wall_rect(cx, Rect2(0.465, 0.37, 0.12, 0.16), Color("#8B5B3D"), 0.04)
+			_wall_rect(cx, Rect2(0.575, 0.345, 0.012, 0.02), Color("#E3B23C"), 0.05)
+		"classroom":
+			_wall_rect(cx, Rect2(0.292, 0.128, 0.416, 0.284), Color("#9C6B43"), 0.03)
+			_wall_rect(cx, Rect2(0.3, 0.14, 0.4, 0.26), Color("#2F5D50"), 0.04)
+			_wall_rect(cx, Rect2(0.34, 0.215, 0.18, 0.006), Color("#C0CEC9"), 0.05)
+			_wall_rect(cx, Rect2(0.34, 0.28, 0.12, 0.006), Color("#C0CEC9"), 0.05)
+		"library":
+			var spines := [Color("#C0392B"), Color("#2E86AB"), Color("#F2C14E"), Color("#3BB273"), Color("#8E5AA8"), Color("#E8E1D0"), Color("#1F4E79")]
+			for x in [0.14, 0.6]:
+				_wall_rect(cx, Rect2(x, 0.11, 0.26, 0.43), Color("#5E3B26"), 0.02)
+				for row in 4:
+					for b in 13:
+						var tall := 0.07 + (b * 5 + row * 3) % 4 * 0.007
+						_wall_rect(cx, Rect2(x + 0.008 + b * 0.019, 0.21 + row * 0.106 - tall, 0.016, tall), spines[(b * 3 + row * 2) % 7], 0.03)
+		"castle":
+			for x in [0.34, 0.58]:
+				_wall_rect(cx, Rect2(x, 0.07, 0.08, 0.28), Color("#B23A48"), 0.03)
+				_wall_rect(cx, Rect2(x, 0.07, 0.08, 0.02), Color("#E3B23C"), 0.04)
+		"kitchen":
+			_wall_rect(cx, Rect2(0.12, 0.46, 0.76, 0.1), Color("#8C6A4F"), 0.03)
+			_wall_rect(cx, Rect2(0.12, 0.445, 0.76, 0.02), Color("#F3EFE8"), 0.04)
+		"garden", "beach":
+			var sun := MeshInstance3D.new()
+			var ball := SphereMesh.new()
+			ball.radius = 0.7
+			ball.height = 1.4
+			ball.material = _mat(Color("#FFE07A"))
+			sun.mesh = ball
+			sun.position = wall_point(cx, 0.8, 0.15) + Vector3(0, 0, -1.2)
+			_root.add_child(sun)
+
+
+## A flat panel on the back wall; `r` is in the 2D room's 0..1 coordinates, `z` stacks panels.
+func _wall_rect(cx: float, r: Rect2, col: Color, z: float) -> void:
+	var a := wall_point(cx, r.position.x, 0.3)
+	var b := wall_point(cx, r.end.x, 0.3)
+	var per := H / (SceneArt.HORIZON - TOP)
+	var mi := MeshInstance3D.new()
+	var qm := QuadMesh.new()
+	qm.size = Vector2(b.x - a.x, r.size.y * per)
+	qm.material = _mat(col)
+	mi.mesh = qm
+	mi.position = Vector3((a.x + b.x) / 2, (SceneArt.HORIZON - r.get_center().y) * per, -D / 2 + z)
+	_root.add_child(mi)
 
 
 func _side_wall(x: float, door: bool, col: Color) -> void:

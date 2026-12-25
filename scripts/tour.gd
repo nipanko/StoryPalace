@@ -348,6 +348,10 @@ func _finish() -> void:
 	if not missed.is_empty():
 		btns.append(["Retest the %d missed" % missed.size(), "rotate-ccw", "PrimaryButton", func(): _begin("test", true)])
 	btns.append(["Run the course", "play", "Button" if not missed.is_empty() else "PrimaryButton", func(): _begin("run", false)])
+	if not _retest:   # a retest only repeats the missed ones, so its score would flatter
+		var share := {"name": palace.name, "got": got, "total": total, "secs": secs, "theme": palace.rooms[palace.rooms.size() / 2].theme,
+			"marks": _list.map(func(e): return _states.get(e.item.id) == "ok")}
+		btns.append(["Share your score", "image", "Button", func(): ScoreCard.open(self, share)])
 	btns.append(["Done", "check", "FlatButton", _close])
 	_card.add_child(UI.spacer())
 	_card.add_child(_buttons(btns))
@@ -421,10 +425,10 @@ func _input(e: InputEvent) -> void:
 			if mode == "run" and _k > 0:
 				_go(_k - 1)
 		KEY_1, KEY_KP_1:
-			if mode == "test" and _revealed and _k >= 0:
+			if mode == "test" and _revealed and not done:
 				_grade(false)
 		KEY_2, KEY_KP_2:
-			if mode == "test" and _revealed and _k >= 0:
+			if mode == "test" and _revealed and not done:
 				_grade(true)
 
 

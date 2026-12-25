@@ -12,6 +12,8 @@ Built with 💖 by **Storybook Interactive Private Limited**.
 - **2D map or 3D walk.** Switch any time. In 3D, drag to look around and use W A S D or the arrow keys to walk through the rooms.
 - **Run the course.** A guided walk, control by control, with the path drawing itself as you go.
 - **Punch test.** Recall each control before revealing it, then mark it as got it or missed it. You get a score, the list of missed controls, and a one-click retest of only those. Results are saved with the palace.
+- **Ready-made palaces.** First 20 Elements, Class 10: Light, and 16 Useful English Words. Click one to get your own copy, then walk it, test it or change it.
+- **Share your score.** After a punch test, save a picture of your score. It never shows your memories or your photos.
 - **Light and dark mode.** Follows your system setting, or flip the sun/moon switch. The ⋮ menu also has *Match system* and an *Animations* on/off setting.
 - **Yours, offline.** No account, no internet. Export a palace to a `.palace` file to back it up or share it, and import files from others.
 
@@ -68,6 +70,13 @@ To run only the checks, with no window and no screenshots:
 godot --headless --path . -- --shots=none
 ```
 
+To run them on throwaway data (your own palaces are never touched), and to run the smaller checks in `tests/`:
+
+```bash
+sh tests/run.sh
+sh tests/run.sh res://tests/content.gd
+```
+
 The interface follows one design system (colours, type scale, spacing, components), described in `DESIGN.md` and defined in `scripts/ui.gd`.
 
 ## Project layout
@@ -84,8 +93,11 @@ scripts/
   course.gd         course notation drawing (start, controls, legs, finish)
   scene_art.gd      the ready-made rooms, drawn in code
   pickers.gd        picture picker and room picker
+  ready_made.gd     the ready-made palaces (data/ready_*.json)
+  score_card.gd     the "Share your score" picture
   emoji.gd, ui.gd, thumb.gd, sample.gd, shots.gd
-data/               emoji list (Unicode), interface icons
+data/               emoji list (Unicode), interface icons, ready-made palaces
+tests/              checks; tests/CONTRACT.md explains the palace files
 fonts/              Inter
 licenses/           third-party licences
 ```

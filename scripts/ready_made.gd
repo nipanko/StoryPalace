@@ -22,5 +22,5 @@ static func build(id: String) -> Dictionary:
 		rooms.append(room)
 	return {
 		"id": Store.new_id("p"), "name": d.name, "created": Time.get_unix_time_from_system(),
-		"practiced": 0.0, "score": -1, "rooms": rooms,
+		"practiced": 0.0, "score": -1, "rooms": rooms, "ready": id,
 	}
