@@ -24,6 +24,7 @@ const CARD_W := 288
 
 var _grid: HFlowContainer
 var _count: PanelContainer
+var _ready_made: VBoxContainer
 var _query := ""
 
 
@@ -105,6 +106,15 @@ func _ready() -> void:
 	_grid.add_theme_constant_override(&"h_separation", UI.S6)
 	_grid.add_theme_constant_override(&"v_separation", UI.S6)
 	col.add_child(_grid)
+	_ready_made = UI.vbox(UI.S4)
+	_ready_made.add_child(UI.label("Ready-made palaces", "H2"))
+	var shelf := HFlowContainer.new()
+	shelf.add_theme_constant_override(&"h_separation", UI.S6)
+	shelf.add_theme_constant_override(&"v_separation", UI.S6)
+	for id in ReadyMade.LIST:
+		shelf.add_child(_card(ReadyMade.build(id), id))
+	_ready_made.add_child(shelf)
+	col.add_child(_ready_made)
 	_fill(true)
 
 	var push := Control.new()
@@ -147,6 +157,7 @@ func _fill(animate: bool) -> void:
 		_grid.remove_child(c)
 		c.queue_free()
 	var shown: Array = Store.palaces.filter(func(p): return _query == "" or p.name.containsn(_query))
+	_ready_made.visible = _query == ""
 	(_count.get_child(0) as Label).text = str(Store.palaces.size())
 	var i := 0
 	for p in shown:
@@ -196,11 +207,12 @@ func _fill(animate: bool) -> void:
 
 
 ## A palace card: its first room with the path, then name, counts and test status.
-func _card(p: Dictionary) -> Control:
+## With `ready_id` it is a ready-made palace: a click gives the user their own copy.
+func _card(p: Dictionary, ready_id := "") -> Control:
 	var b := Button.new()
 	b.custom_minimum_size = Vector2(CARD_W, 268)
 	b.mouse_default_cursor_shape = CURSOR_POINTING_HAND
-	b.tooltip_text = "Open “%s”\nRight-click for more" % p.name
+	b.tooltip_text = "Open “%s”\nRight-click for more" % p.name if ready_id == "" else "Add “%s” to your palaces and open it" % p.name
 	b.add_theme_stylebox_override(&"normal", UI.box(UI.SURFACE, UI.BORDER, UI.LINE))
 	b.add_theme_stylebox_override(&"hover", UI.box(UI.HOVER, UI.BORDER, UI.LINE))
 	b.add_theme_stylebox_override(&"pressed", UI.box(UI.HOVER, UI.BORDER, UI.LINE))
@@ -230,6 +242,8 @@ func _card(p: Dictionary) -> Control:
 	var status := UI.ago(p.practiced)
 	if p.score >= 0:
 		status += "  ·  %d%%" % p.score
+	if ready_id != "":
+		status = ReadyMade.doc(ready_id).tag
 	info.add_child(UI.margin(UI.badge(status, "neutral" if p.practiced <= 0 else ("success" if p.score >= 80 else "accent")), 0, UI.S1, 0, 0))
 	col.add_child(UI.margin(info, UI.S3, UI.S3, UI.S3, UI.S3))
 	b.add_child(col)
@@ -237,6 +251,9 @@ func _card(p: Dictionary) -> Control:
 	col.mouse_filter = MOUSE_FILTER_IGNORE
 	for c in col.find_children("*", "Control", true, false):
 		c.mouse_filter = MOUSE_FILTER_IGNORE
+	if ready_id != "":
+		b.pressed.connect(func(): open_requested.emit(Store.add_ready_made(ready_id)))
+		return b
 	b.pressed.connect(func(): open_requested.emit(p))
 	b.gui_input.connect(func(e): if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_RIGHT: _tile_menu(p))
 	return b

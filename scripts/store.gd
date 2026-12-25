@@ -37,8 +37,12 @@ func _notification(what: int) -> void:
 
 # ---------- ids & lookup ----------
 
+static var _id_count := randi() % 0x10000
+
+## The counter keeps ids apart when a whole palace is built in the same millisecond.
 static func new_id(prefix: String) -> String:
-	return "%s%x%04x" % [prefix, int(Time.get_unix_time_from_system() * 1000.0), randi() % 0xffff]
+	_id_count = (_id_count + 1) % 0x10000
+	return "%s%x%04x" % [prefix, int(Time.get_unix_time_from_system() * 1000.0), _id_count]
 
 
 func get_palace(id: String) -> Dictionary:
@@ -72,6 +76,17 @@ func create_palace(name: String) -> Dictionary:
 		"practiced": 0.0, "score": -1, "rooms": [],
 	}
 	p.rooms.append(new_room("Living Room", "living"))
+	palaces.push_front(p)
+	mark_dirty(p)
+	return p
+
+
+## Opens the user's copy of a ready-made palace, adding one the first time.
+func add_ready_made(id: String) -> Dictionary:
+	var p := ReadyMade.build(id)
+	for mine in palaces:
+		if mine.name == p.name:
+			return mine
 	palaces.push_front(p)
 	mark_dirty(p)
 	return p
