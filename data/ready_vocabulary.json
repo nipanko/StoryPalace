@@ -1,0 +1,46 @@
+{
+  "name": "16 Useful English Words",
+  "tag": "English",
+  "rooms": [
+    {
+      "name": "Kinds of People",
+      "theme": "living",
+      "items": [
+        {"icon": "🪙", "title": "Frugal: careful with money", "story": "Beside the potted plant, Uncle waters it with leftover tea and counts every coin twice. He wastes nothing and spends only when he must.", "x": 0.13, "y": 0.56},
+        {"icon": "🎁", "title": "Benevolent: kind and generous", "story": "Benevolent sounds like 'Ben volunteers'. Ben leans out of the wall picture, smiling, and hands a free gift to everyone who passes.", "x": 0.5, "y": 0.25},
+        {"icon": "🎉", "title": "Gregarious: loves being with people", "story": "Gregarious has a 'Greg' in it. Greg squeezes twenty friends onto the sofa, throws a party and still shouts, 'Come and join us!'", "x": 0.47, "y": 0.55},
+        {"icon": "🔍", "title": "Meticulous: very careful about details", "story": "A girl kneels at the TV with a huge magnifying glass, wiping it dot by tiny dot. She checks every corner, then checks it all again.", "x": 0.83, "y": 0.49}
+      ]
+    },
+    {
+      "name": "Feelings",
+      "theme": "bedroom",
+      "items": [
+        {"icon": "😰", "title": "Apprehensive: worried about what's coming", "story": "The lamp flickers as a boy bites his nails beside it. 'Exam results come tomorrow. What if something goes wrong?'", "x": 0.16, "y": 0.49},
+        {"icon": "🎈", "title": "Elated: extremely happy and excited", "story": "You pass with top marks and jump on the bed so happily that you float up like a balloon and bump the ceiling, still cheering.", "x": 0.5, "y": 0.58},
+        {"icon": "📼", "title": "Nostalgic: fondly missing the past", "story": "The old clock ticks backwards and plays a tape of your first school days. You smile and sigh, 'I wish I could visit those days again.'", "x": 0.79, "y": 0.27},
+        {"icon": "🤷", "title": "Indifferent: not caring either way", "story": "Indifferent sounds like 'in different'. You offer the teddy bear juice in different cups. It just shrugs: 'Red or blue, I don't care.'", "x": 0.8, "y": 0.74}
+      ]
+    },
+    {
+      "name": "Ways of Speaking",
+      "theme": "classroom",
+      "items": [
+        {"icon": "🤐", "title": "Reticent: not willing to say much", "story": "A shy boy hides behind the pile of books with his lips zipped. Ask him anything and he gives one tiny word, then zips up again.", "x": 0.11, "y": 0.52},
+        {"icon": "🍬", "title": "Candid: honest and open", "story": "Candid sounds like 'candy'. A girl stands on a chair, shares her candy and tells the plain truth: 'I forgot my homework.'", "x": 0.3, "y": 0.76},
+        {"icon": "💡", "title": "Lucid: clear and easy to understand", "story": "The teacher explains on the blackboard so clearly that a bulb lights up over every head. 'Now I get it!' the whole class shouts.", "x": 0.5, "y": 0.28},
+        {"icon": "🎭", "title": "Ambiguous: having more than one meaning", "story": "An actor with two masks spins the globe and says, 'I saw a man with a telescope.' Who had the telescope? It could mean either!", "x": 0.86, "y": 0.47}
+      ]
+    },
+    {
+      "name": "Growth and Change",
+      "theme": "garden",
+      "items": [
+        {"icon": "🍞", "title": "Flourish: to grow strong and do well", "story": "Flourish sounds like 'flour'. You pour flour on the left tree and it shoots up, thick and green, growing fresh bread on every branch.", "x": 0.14, "y": 0.47},
+        {"icon": "🪀", "title": "Resilient: quick to recover from trouble", "story": "A heavy boot flattens the tulip. Boing! It springs back up like a yo-yo, shakes off the mud and smiles again.", "x": 0.21, "y": 0.83},
+        {"icon": "🫧", "title": "Ephemeral: lasting a very short time", "story": "A beautiful bubble rises from the fountain, shines like a rainbow for one second and, pop, it is gone for ever.", "x": 0.5, "y": 0.54},
+        {"icon": "🍦", "title": "Dwindle: to slowly become less or smaller", "story": "An ice cream sits on the garden bench in the sun. Drip by drip it gets smaller, until only a tiny blob and a sad stick are left.", "x": 0.72, "y": 0.66}
+      ]
+    }
+  ]
+}

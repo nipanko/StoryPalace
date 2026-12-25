@@ -1,0 +1,30 @@
+{"name": "Class 10: Light", "tag": "Class 10 Science", "rooms": [
+{"name": "Hall of Mirrors", "theme": "hallway", "items": [
+{"icon": "🏓", "title": "Angle of incidence = angle of reflection", "story": "A ping-pong ball hits the hall mirror and bounces off at exactly the angle it came in, both measured from the normal, the line standing straight out of the glass.", "x": 0.2, "y": 0.3},
+{"icon": "📏", "title": "Spherical mirror: f = R/2", "story": "The open umbrella is a slice of a giant ball. A ruler runs from its curved cloth to the ball's centre, and the focus F sits exactly halfway: f is half of R.", "x": 0.84, "y": 0.66},
+{"icon": "🪒", "title": "Concave mirror: torches and shaving", "story": "At the front door a razor shaves a giant face, upright and huge in a cave-like concave mirror held close. A torch hides its bulb at that mirror's focus to throw a straight beam.", "x": 0.52, "y": 0.38},
+{"icon": "🚗", "title": "Convex mirror: rear-view, wide view", "story": "A toy car parks among the shoes. Its bulging rear-view mirror squeezes in the whole wide hallway: every image is virtual, upright and smaller.", "x": 0.27, "y": 0.86}
+]},
+{"name": "Mirror Maths Class", "theme": "classroom", "items": [
+{"icon": "🧭", "title": "Measure from pole; against light is −", "story": "A compass on the globe stands at the mirror's pole. Every distance starts there: walk the way the incoming light goes and it is +, walk against that light and it is −.", "x": 0.86, "y": 0.48},
+{"icon": "👯", "title": "Concave, at C: real, inverted, same size", "story": "Twins at the chair: one sits at C, the centre of the concave mirror's ball, the other hangs upside down right there at C. Same size, and real enough to catch on a screen.", "x": 0.3, "y": 0.74},
+{"icon": "➕", "title": "Mirror formula: 1/v + 1/u = 1/f", "story": "On the blackboard a mirror admires a huge PLUS between 1/v and 1/u. Mirrors reflect, and they reflect kindly: they ADD. The minus version belongs to lenses.", "x": 0.4, "y": 0.27},
+{"icon": "🚩", "title": "Mirror magnification: m = −v/u", "story": "A red flag shaped like a MINUS is planted on the blackboard, right in front of the mirror's v/u. The mirror used a plus in its formula, so its minus lands here, on m.", "x": 0.62, "y": 0.27}
+]},
+{"name": "Bending Beach", "theme": "beach", "items": [
+{"icon": "🏄", "title": "Denser medium: bends towards the normal", "story": "A surfer rides at a slant from fast air into slow, optically denser sea. The side that touches first slows first, so the path swings towards the normal. Going out, it swings away.", "x": 0.5, "y": 0.5},
+{"icon": "📐", "title": "Snell's law: sin i / sin r = constant", "story": "A set square measures the shell: tilt the light more or less, and sin i divided by sin r stays stubbornly the same for that pair of materials and that colour of light.", "x": 0.3, "y": 0.84},
+{"icon": "🏃", "title": "Refractive index n = c/v", "story": "A sprinter races out of the sun: c, the speed in vacuum, sits on top like a champion, and v, the slower speed in the material, goes below. So n is more than 1 for glass, water and diamond.", "x": 0.8, "y": 0.18},
+{"icon": "💎", "title": "Diamond: n = 2.42", "story": "The crab proudly clutches a diamond. Light crawls inside it, 2.42 times slower than in vacuum, so the crab brags about its very high refractive index.", "x": 0.85, "y": 0.8}
+]},
+{"name": "Lens Library", "theme": "library", "items": [
+{"icon": "🔥", "title": "Convex lens converges: f is +", "story": "A convex lens, fat in the middle, squeezes parallel rays together by the candle until a second flame bursts out at the focus. It gathers light, so its f is positive.", "x": 0.5, "y": 0.43},
+{"icon": "🐦", "title": "Concave lens diverges: f is −", "story": "Birds scatter from the globe through a concave lens, thin in the middle. Parallel rays spread apart as if they came from a focus on the side the light came from, so its f is negative.", "x": 0.86, "y": 0.77},
+{"icon": "➖", "title": "Lens formula: 1/v − 1/u = 1/f", "story": "A giant MINUS is wedged in the left bookshelf between 1/v and 1/u. Lenses let light pass through and take something away: they SUBTRACT, while mirrors add.", "x": 0.27, "y": 0.33},
+{"icon": "✅", "title": "Lens magnification: m = v/u", "story": "The right bookshelf gets a big clean tick: v/u, with no minus in front. The lens already spent its minus inside the formula, so m stays bare.", "x": 0.73, "y": 0.33}
+]},
+{"name": "Power Castle", "theme": "castle", "items": [
+{"icon": "💪", "title": "Power P = 1/f, with f in metres", "story": "The crown flexes its muscles: a short focal length means great power. Turn cm into metres first! f = 50 cm is 0.5 m, so P = 1/0.5 = 2 D.", "x": 0.5, "y": 0.6},
+{"icon": "⚖️", "title": "Unit dioptre (D): convex +, concave −", "story": "Scales hang on the shield, weighing lenses in dioptres: the convex pan reads +2 D, the concave pan reads −2 D. A 1 D lens has a focal length of exactly 1 metre.", "x": 0.3, "y": 0.27}
+]}
+]}

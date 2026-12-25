@@ -1,0 +1,34 @@
+{"name": "First 20 Elements", "tag": "Chemistry", "rooms": [
+{"name": "Front Door (Period 1)", "theme": "hallway", "items": [
+{"icon": "💧", "title": "Hydrogen (H), 1", "story": "One Huge drop of water hangs on the front door and yells \"H! I'm first!\" Hydrogen is the lightest element, and the H in H2O.", "x": 0.52, "y": 0.42},
+{"icon": "🎈", "title": "Helium (He), 2", "story": "A helium balloon bobs in front of the hall mirror, giggling \"He, He!\" in a squeaky voice at its own reflection.", "x": 0.2, "y": 0.3}
+]},
+{"name": "Kitchen (Period 2)", "theme": "kitchen", "items": [
+{"icon": "🔋", "title": "Lithium (Li), 3", "story": "A battery pops out of the teapot and LIghts it up. LIthium, Li, the lightest metal, is used in phone batteries.", "x": 0.3, "y": 0.44},
+{"icon": "🐝", "title": "Beryllium (Be), 4", "story": "A Bee wearing a berry-green emerald crown flips pancakes in the pan. Be is Beryllium, which is found inside emeralds.", "x": 0.62, "y": 0.45},
+{"icon": "🐻", "title": "Boron (B), 5", "story": "A Big Bear, very bored, shakes borax washing powder all over the laundry basket. Borax carries Boron, just B.", "x": 0.84, "y": 0.8},
+{"icon": "✏️", "title": "Carbon (C), 6", "story": "A giant pencil parks on the kitchen chair and scribbles a big C. Its grey \"lead\" is really graphite, a form of Carbon.", "x": 0.14, "y": 0.78}
+]},
+{"name": "Classroom (Period 2)", "theme": "classroom", "items": [
+{"icon": "🌬️", "title": "Nitrogen (N), 7", "story": "A Nosy wind riffles the stack of books, turning every page to N. Nitrogen is about 78% of the air you breathe.", "x": 0.1, "y": 0.52},
+{"icon": "🫁", "title": "Oxygen (O), 8", "story": "A pair of lungs sits on the left chair, gasping with a round O of a mouth: \"Oxygen! I need it to stay alive!\"", "x": 0.3, "y": 0.78},
+{"icon": "🪥", "title": "Fluorine (F), 9", "story": "A toothbrush Flies round the right chair, Foaming with fluoride toothpaste. Fluoride is a form of Fluorine, F, and it helps guard teeth.", "x": 0.7, "y": 0.78},
+{"icon": "✨", "title": "Neon (Ne), 10", "story": "The blackboard turns into a NEw glowing sign that buzzes orange-red: NEON! Ne lights up those bright signs.", "x": 0.5, "y": 0.27}
+]},
+{"name": "Bedroom (Period 3)", "theme": "bedroom", "items": [
+{"icon": "🥤", "title": "Sodium (Na), 11", "story": "A salty SODa takes a NAp on the bed. SODa for SODium, NAp for Na, from its Latin name natrium. Table salt has it.", "x": 0.5, "y": 0.6},
+{"icon": "🪄", "title": "Magnesium (Mg), 12", "story": "A MaGician taps the little lamp and it flares blinding white. Magnesium, Mg, burns with a dazzling white light.", "x": 0.16, "y": 0.48},
+{"icon": "🤖", "title": "Aluminium (Al), 13", "story": "Teddy, whose name is AL, wraps up in shiny ALuminium foil and marches about as a robot. Al is light and does not rust.", "x": 0.82, "y": 0.76},
+{"icon": "⏳", "title": "Silicon (Si), 14", "story": "The clock SIghs and spills SIlly sand all over the wall. Sand is mostly silicon dioxide, and Silicon, Si, makes computer chips.", "x": 0.8, "y": 0.24}
+]},
+{"name": "Living Room (Period 3)", "theme": "living", "items": [
+{"icon": "🦜", "title": "Phosphorus (P), 15", "story": "A Parrot perches on the potted plant squawking \"P! P!\" and feeds it Phosphorus fertiliser. Plants need it to grow.", "x": 0.1, "y": 0.6},
+{"icon": "🥚", "title": "Sulfur (S), 16", "story": "A Stinky rotten egg Sits on the Sofa. Its pong comes from a Sulfur compound. Pure Sulfur, S, is a yellow solid.", "x": 0.47, "y": 0.56},
+{"icon": "🏊", "title": "Chlorine (Cl), 17", "story": "On the TV, a swimmer in a sparkling pool yells \"CLean!\" A little Chlorine, Cl, in the water kills germs.", "x": 0.83, "y": 0.48},
+{"icon": "💡", "title": "Argon (Ar), 18", "story": "In the framed picture a lazy pirate hugs a light bulb, says \"Ar!\" and does nothing. Argon is unreactive, so it fills bulbs.", "x": 0.5, "y": 0.22}
+]},
+{"name": "Garden (Period 4)", "theme": "garden", "items": [
+{"icon": "🍌", "title": "Potassium (K), 19", "story": "A King up the left tree stuffs bananas into a POT: POTassium. His K is for Kalium, its Latin name. Bananas contain it.", "x": 0.12, "y": 0.48},
+{"icon": "🐄", "title": "Calcium (Ca), 20", "story": "A CAlf slurps from the fountain, which is spraying milk, and its bones grow strong. CAlcium, Ca, is in milk and bones.", "x": 0.5, "y": 0.54}
+]}
+]}
