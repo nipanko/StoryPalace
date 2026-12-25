@@ -135,10 +135,12 @@ func _ui_checks(ed: PalaceScreen, p: Dictionary) -> void:
 	var sw: Array = ed.find_children("*", "Button", true, false).filter(func(x): return x is UI.ThemeSwitch)
 	var here: Dictionary = ed.room
 	sw[0].pressed.emit()
+	main._run(ed, p, "test")   # started while the switch is still sliding
 	await get_tree().create_timer(0.17).timeout
 	for k in 3:
 		await _shot("21_theme_wipe_%d" % k, 0.08)
 	await _shot("22_theme_flipped", 0.8)
+	_check(not main.get_children().any(func(c): return c is Tour), "a test started during the switch does not stay hidden under the new screen")
 	_check(UI.dark != was and Store.settings.dark == UI.dark and _screen().room == here, "the switch flips the theme, saves it and stays in the same room")
 
 

@@ -36,6 +36,9 @@ func _apply_theme() -> void:
 	PalaceWorld._tex.clear()
 	get_tree().root.theme = UI.build_theme()
 	RenderingServer.set_default_clear_color(UI.BG)
+	for c in get_children():
+		if c is Tour:   # started while the switch was sliding; the new screen would cover it
+			c.queue_free()
 	if _screen is PalaceScreen:
 		open_palace(_screen.palace, _screen.room, _screen.selected_id)
 	else:
